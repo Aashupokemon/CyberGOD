@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cyber God | Cybersecurity Project</title>
+
+    <meta name="description"
+          content="Cyber God - A modern cybersecurity learning and awareness platform.">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #05070d;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* ================= NAVBAR ================= */
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 20px 8%;
+
+            background: rgba(5, 7, 13, 0.75);
+            backdrop-filter: blur(15px);
+
+            border-bottom: 1px solid rgba(0, 255, 170, 0.15);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #00ffaa;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: #aaa;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #00ffaa;
+        }
+
+        /* ================= HERO ================= */
+
+        .hero {
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+
+            padding: 120px 20px 80px;
+
+            position: relative;
+        }
+
+        .hero::before {
+            content: "";
+
+            position: absolute;
+            width: 600px;
+            height: 600px;
+
+            background: #00ffaa;
+            opacity: 0.08;
+
+            filter: blur(150px);
+            border-radius: 50%;
+
+            top: 10%;
+            left: 50%;
+
+            transform: translateX(-50%);
+        }
+
+        .hero-content {
+            position: relative;
+            max-width: 900px;
+            z-index: 2;
+        }
+
+        .badge {
+            display: inline-block;
+
+            padding: 8px 18px;
+            margin-bottom: 25px;
+
+            border: 1px solid #00ffaa;
+            border-radius: 50px;
+
+            color: #00ffaa;
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+
+            box-shadow: 0 0 20px rgba(0, 255, 170, 0.15);
+        }
+
+        h1 {
+            font-size: clamp(60px, 10vw, 130px);
+            line-height: 0.95;
+
+            background: linear-gradient(
+                90deg,
+                #ffffff,
+                #00ffaa,
+                #00ccff
+            );
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+
+            margin-bottom: 25px;
+        }
+
+        .hero h2 {
+            font-size: clamp(20px, 3vw, 32px);
+            color: #aaa;
+            margin-bottom: 25px;
+        }
+
+        .hero p {
+            max-width: 700px;
+            margin: auto;
+
+            color: #888;
+            line-height: 1.8;
+            font-size: 17px;
+        }
+
+        .buttons {
+            margin-top: 40px;
+
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+
+            border-radius: 8px;
+
+            text-decoration: none;
+            font-weight: bold;
+
+            transition: 0.3s;
+        }
+
+        .primary {
+            background: #00ffaa;
+            color: #05070d;
+
+            box-shadow: 0 0 25px rgba(0, 255, 170, 0.25);
+        }
+
+        .primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 40px rgba(0, 255, 170, 0.45);
+        }
+
+        .secondary {
+            border: 1px solid #333;
+            color: white;
+        }
+
+        .secondary:hover {
+            border-color: #00ffaa;
+            color: #00ffaa;
+        }
+
+        /* ================= SECTION ================= */
+
+        section {
+            padding: 100px 8%;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            color: #777;
+        }
+
+        /* ================= FEATURES ================= */
+
+        .features {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(250px, 1fr));
+
+            gap: 25px;
+        }
+
+        .card {
+            background: linear-gradient(
+                145deg,
+                #0b1018,
+                #070a10
+            );
+
+            border: 1px solid #18202a;
+
+            padding: 35px;
+
+            border-radius: 15px;
+
+            transition: 0.4s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+
+            border-color: #00ffaa;
+
+            box-shadow:
+                0 10px 40px rgba(0, 255, 170, 0.08);
+        }
+
+        .icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: #00ffaa;
+        }
+
+        .card p {
+            color: #888;
+            line-height: 1.7;
+        }
+
+        /* ================= TERMINAL ================= */
+
+        .terminal {
+            max-width: 900px;
+            margin: auto;
+
+            background: #020305;
+
+            border: 1px solid #1d2935;
+
+            border-radius: 12px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 20px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .terminal-header {
+            background: #0c1118;
+            padding: 12px 18px;
+
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #333;
+        }
+
+        .terminal-body {
+            padding: 30px;
+
+            font-family: monospace;
+            line-height: 2;
+
+            color: #00ffaa;
+        }
+
+        .terminal-body .white {
+            color: white;
+        }
+
+        .terminal-body .blue {
+            color: #00ccff;
+        }
+
+        /* ================= STATS ================= */
+
+        .stats {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+
+            gap: 20px;
+
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .stat {
+            text-align: center;
+
+            padding: 30px;
+
+            border: 1px solid #18202a;
+
+            border-radius: 12px;
+
+            background: #080c12;
+        }
+
+        .stat h3 {
+            font-size: 40px;
+            color: #00ffaa;
+        }
+
+        .stat p {
+            color: #777;
+            margin-top: 8px;
+        }
+
+        /* ================= CTA ================= */
+
+        .cta {
+            text-align: center;
+
+            background:
+                radial-gradient(
+                    circle at center,
+                    rgba(0, 255, 170, 0.1),
+                    transparent 60%
+                );
+        }
+
+        .cta h2 {
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+
+        .cta p {
+            color: #888;
+            max-width: 600px;
+            margin: auto;
+            line-height: 1.7;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+            padding: 40px 8%;
+
+            border-top: 1px solid #151b23;
+
+            text-align: center;
+
+            color: #666;
+        }
+
+        footer strong {
+            color: #00ffaa;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 700px) {
+
+            nav ul {
+                display: none;
+            }
+
+            .hero {
+                padding-top: 150px;
+            }
+
+            section {
+                padding: 70px 6%;
+            }
+
+            .section-title h2 {
+                font-size: 35px;
+            }
+
+            .cta h2 {
+                font-size: 38px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= NAVIGATION ================= -->
+
+<nav>
+
+    <div class="logo">
+        CYBER<span>GOD</span>
+    </div>
+
+    <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#terminal">Terminal</a></li>
+        <li><a href="#contact">Get Started</a></li>
+    </ul>
+
+</nav>
+
+
+<!-- ================= HERO ================= -->
+
+<header class="hero">
+
+    <div class="hero-content">
+
+        <div class="badge">
+            Cybersecurity • AI • Technology
+        </div>
+
+        <h1>CYBER GOD</h1>
+
+        <h2>
+            Enter the World of Cybersecurity
+        </h2>
+
+        <p>
+            Cyber God is a modern cybersecurity project designed
+            to explore security concepts, digital awareness,
+            ethical hacking fundamentals, automation and
+            next-generation security technologies.
+        </p>
+
+        <div class="buttons">
+
+            <a href="#features" class="btn primary">
+                Explore Project
+            </a>
+
+            <a href="#terminal" class="btn secondary">
+                Enter Terminal
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- ================= ABOUT ================= -->
+
+<section id="about">
+
+    <div class="section-title">
+
+        <h2>What is Cyber God?</h2>
+
+        <p>
+            Learn. Experiment. Secure.
+        </p>
+
+    </div>
+
+    <div class="features">
+
+        <div class="card">
+
+            <div class="icon">🛡️</div>
+
+            <h3>Cybersecurity</h3>
+
+            <p>
+                Explore fundamental cybersecurity concepts,
+                security awareness, threat identification
+                and defensive security practices.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="icon">🤖</div>
+
+            <h3>AI Security</h3>
+
+            <p>
+                Explore the relationship between artificial
+                intelligence and cybersecurity while learning
+                how AI can support defensive security workflows.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="icon">🔐</div>
+
+            <h3>Digital Security</h3>
+
+            <p>
+                Understand authentication, data protection,
+                privacy, secure practices and common digital
+                security risks.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="icon">⚙️</div>
+
+            <h3>Automation</h3>
+
+            <p>
+                Experiment with scripts, automation and
+                security-oriented workflows designed for
+                legitimate defensive and educational use.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FEATURES ================= -->
+
+<section id="features">
+
+    <div class="section-title">
+
+        <h2>Core Modules</h2>
+
+        <p>
+            A playground for learning cybersecurity.
+        </p>
+
+    </div>
+
+
+    <div class="features">
+
+        <div class="card">
+
+            <div class="icon">🔎</div>
+
+            <h3>Security Awareness</h3>
+
+            <p>
+                Learn how to recognize suspicious activity,
+                phishing attempts and common online threats.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="icon">🧠</div>
+
+            <h3>Threat Intelligence</h3>
+
+            <p>
+                Understand how security teams analyze
+                threats and turn information into actionable
+                defensive insights.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="icon">📊</div>
+
+            <h3>Security Analytics</h3>
+
+            <p>
+                Explore how data and analytics can be used
+                to identify unusual patterns and improve
+                security monitoring.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="icon">☁️</div>
+
+            <h3>Cloud Security</h3>
+
+            <p>
+                Learn the fundamentals of protecting
+                cloud environments, identities and data.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= TERMINAL ================= -->
+
+<section id="terminal">
+
+    <div class="section-title">
+
+        <h2>Cyber Terminal</h2>
+
+        <p>
+            Welcome to the command center.
+        </p>
+
+    </div>
+
+
+    <div class="terminal">
+
+        <div class="terminal-header">
+
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+
+        </div>
+
+
+        <div class="terminal-body">
+
+            <div>
+                <span class="white">user@cybergod</span>:
+                <span class="blue">~</span>$
+                whoami
+            </div>
+
+            <div>
+                > Cybersecurity Explorer
+            </div>
+
+            <br>
+
+            <div>
+                <span class="white">user@cybergod</span>:
+                <span class="blue">~</span>$
+                status
+            </div>
+
+            <div>
+                > SYSTEM: ONLINE
+            </div>
+
+            <div>
+                > SECURITY: ACTIVE
+            </div>
+
+            <div>
+                > AI MODULE: READY
+            </div>
+
+            <div>
+                > LEARNING MODE: ENABLED
+            </div>
+
+            <br>
+
+            <div>
+                <span class="white">user@cybergod</span>:
+                <span class="blue">~</span>$
+                ./start-learning
+            </div>
+
+            <div>
+                > Initializing Cyber God...
+            </div>
+
+            <div>
+                > Welcome, Cyber Explorer. 🚀
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= STATS ================= -->
+
+<section>
+
+    <div class="section-title">
+
+        <h2>Project Vision</h2>
+
+        <p>
+            Building knowledge one experiment at a time.
+        </p>
+
+    </div>
+
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <h3>01</h3>
+
+            <p>
+                Cybersecurity
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>AI</h3>
+
+            <p>
+                Intelligence
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>24/7</h3>
+
+            <p>
+                Learning
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>∞</h3>
+
+            <p>
+                Possibilities
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CTA ================= -->
+
+<section class="cta" id="contact">
+
+    <h2>
+        Ready to Explore?
+    </h2>
+
+    <p>
+        Start your cybersecurity journey with Cyber God.
+        Learn the fundamentals, experiment responsibly
+        and build your understanding of the digital world.
+    </p>
+
+    <br><br>
+
+    <a href="#" class="btn primary">
+        🚀 Get Started
+    </a>
+
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    <p>
+        Built with ❤️ by
+        <strong>Ayush Gupta</strong>
+    </p>
+
+    <br>
+
+    <p>
+        Cyber God © 2026 •
+        Learn Responsibly •
+        Build Securely
+    </p>
+
+</footer>
+
+
+</body>
+</html>

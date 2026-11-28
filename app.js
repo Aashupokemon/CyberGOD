@@ -1,0 +1,1262 @@
+/* ============ CyberShield — interactions ============ */
+(function () {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const store = {
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
+    }
+  };
+
+  const esc = (str) =>
+    String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------------------------- language state ---------------------------- */
+  let lang = store.get("cs_lang", "en");
+  if (SUPPORTED_LANGS.indexOf(lang) === -1) lang = "en";
+  let C = localizedContent(lang);
+  const T = (key, vars) => t(key, lang, vars);
+  const redraws = [];
+
+  let toastTimer;
+  function toast(message) {
+    const el = $("#toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); resolve(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  /**
+   * Delivers a file to the user. In the Android build a WebView cannot run a
+   * download, so blob bytes go through the bridge into the Downloads folder;
+   * in a browser the normal anchor download is used.
+   */
+  function saveBlob(blob, filename, mime) {
+    const bridge = window.AndroidScan;
+    if (bridge && typeof bridge.saveFile === "function") {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          try {
+            const base64 = String(reader.result || "").split(",")[1] || "";
+            resolve(!!bridge.saveFile(base64, filename, mime));
+          } catch (e) { resolve(false); }
+        };
+        reader.onerror = () => resolve(false);
+        reader.readAsDataURL(blob);
+      }).then((saved) => (saved ? true : anchorDownload(blob, filename)));
+    }
+    return Promise.resolve(anchorDownload(blob, filename));
+  }
+
+  function anchorDownload(blob, filename) {
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function download(filename, content, type = "text/plain;charset=utf-8") {
+    return saveBlob(new Blob([content], { type }), filename, type.split(";")[0]);
+  }
+
+  function setLang(next) {
+    const apply = () => {
+      lang = SUPPORTED_LANGS.indexOf(next) === -1 ? "en" : next;
+      store.set("cs_lang", lang);
+      C = localizedContent(lang);
+      applyStaticText(lang);
+      $$(".lang-switch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+      redraws.forEach((fn) => fn());
+    };
+
+    // Cross-fade the whole app where the browser supports view transitions.
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !reduced) document.startViewTransition(apply);
+    else apply();
+  }
+
+  function initLangSwitch() {
+    $$(".lang-switch button").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+      btn.addEventListener("click", () => {
+        if (btn.dataset.lang !== lang) setLang(btn.dataset.lang);
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* NAV + reveal                                                      */
+  /* ---------------------------------------------------------------- */
+  function initNav() {
+    const links = $$(".main-nav a");
+    const sections = links.map((a) => $(a.getAttribute("href"))).filter(Boolean);
+    if ("IntersectionObserver" in window && sections.length) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = "#" + entry.target.id;
+          links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
+        });
+      }, { rootMargin: "-45% 0px -50% 0px" });
+      sections.forEach((s) => io.observe(s));
+    }
+  }
+
+  function initReveal() {
+    const targets = $$(".section-head, .flow-step, .help-shell, .scan, .scam-grid, .quiz, .decoder, .toolkit, .share-grid, .hotline-strip, .quick-notes");
+    targets.forEach((t) => t.classList.add("reveal"));
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((t) => t.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+    targets.forEach((t) => io.observe(t));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* HELP SCENARIOS                                                    */
+  /* ---------------------------------------------------------------- */
+  function initHelp() {
+    const picker = $("#helpPicker");
+    const panel = $("#helpPanel");
+    let activeId = C.help[0].id;
+    let builtFor = null;
+
+    function buildPicker() {
+      picker.innerHTML = "";
+      C.help.forEach((s) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "help-chip";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(s.id === activeId));
+        btn.dataset.id = s.id;
+        btn.innerHTML = `<span aria-hidden="true">${s.emoji}</span><span>${esc(s.label)}</span>`;
+        btn.addEventListener("click", () => {
+          activeId = s.id;
+          $$(".help-chip", picker).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === activeId)));
+          render();
+        });
+        picker.appendChild(btn);
+      });
+      builtFor = lang;
+    }
+
+    function render() {
+      if (builtFor !== lang) buildPicker();
+      const s = C.help.find((x) => x.id === activeId) || C.help[0];
+      panel.innerHTML = `
+        <span class="urgency ${s.urgency}">${s.urgency === "high" ? T("help.actFast") : T("help.handleToday")}</span>
+        <h3>${esc(s.title)}</h3>
+        <p class="hp-summary">${esc(s.summary)}</p>
+        <div class="step-list">
+          ${s.steps.map((step, i) => `
+            <div class="step-item">
+              <span class="step-dot">${i + 1}</span>
+              <div>
+                <span class="step-time">${esc(step.time)}</span>
+                <h4>${esc(step.title)}</h4>
+                <p>${esc(step.body)}</p>
+              </div>
+            </div>`).join("")}
+        </div>
+        <div class="keep-box">
+          <h5>${T("help.keep")}</h5>
+          <ul>${s.keep.map((k) => `<li>${esc(k)}</li>`).join("")}</ul>
+        </div>
+        <div class="hp-actions">
+          <a class="btn btn-danger" href="tel:1930">${T("help.call")}</a>
+          <a class="btn btn-ghost" href="https://cybercrime.gov.in" target="_blank" rel="noopener">${T("help.portal")}</a>
+          <button class="btn btn-ghost" data-act="copy">${T("help.copyDraft")}</button>
+          <button class="btn btn-ghost" data-act="download">${T("help.saveSteps")}</button>
+        </div>`;
+
+      $("[data-act='copy']", panel).addEventListener("click", () => {
+        copyText(s.draft)
+          .then(() => toast(T("help.toastCopy")))
+          .catch(() => toast(T("help.toastCopyFail")));
+      });
+      $("[data-act='download']", panel).addEventListener("click", () => {
+        const text =
+          `CYBERSHIELD — ${s.title}\n${"=".repeat(52)}\n\n${s.summary}\n\n` +
+          s.steps.map((st, i) => `${i + 1}. [${st.time}] ${st.title}\n   ${st.body}`).join("\n\n") +
+          `\n\n${T("help.keep").toUpperCase()}:\n- ${s.keep.join("\n- ")}\n\n` +
+          `HELPLINES: 1930 · 112 · 1091\nPORTAL: https://cybercrime.gov.in\n\n--- Complaint draft ---\n${s.draft}\n`;
+        download(`cybershield-${s.id}.txt`, text).then((ok) =>
+          toast(ok ? T("help.toastSaved") : T("toast.saveFail")));
+      });
+    }
+
+    redraws.push(() => {
+      const previous = activeId;
+      activeId = previous;
+      buildPicker();
+      render();
+    });
+
+    buildPicker();
+    render();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* SCAM LIBRARY                                                      */
+  /* ---------------------------------------------------------------- */
+  function initLibrary() {
+    const grid = $("#scamGrid");
+    const chipsWrap = $("#libraryChips");
+    const search = $("#librarySearch");
+    const savedBtn = $("#savedToggle");
+    const savedCount = $("#savedCount");
+    const empty = $("#libraryEmpty");
+    const dialog = $("#scamDialog");
+    const dialogBody = $("#dialogBody");
+
+    let saved = new Set(store.get("cs_saved", []));
+    let category = "All";
+    let query = "";
+    let savedOnly = false;
+    let openId = null;
+    let chipsFor = null;
+
+    const categories = ["All", ...Array.from(new Set(SCAMS.map((s) => s.tag)))];
+    const catLabel = (cat) => (cat === "All" ? T("lib.all") : T("tag." + cat));
+    const tagLabel = (tag) => T("tag." + tag);
+
+    function buildChips() {
+      chipsWrap.innerHTML = "";
+      categories.forEach((cat) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = catLabel(cat);
+        b.setAttribute("aria-pressed", String(cat === category));
+        b.addEventListener("click", () => {
+          category = cat;
+          $$(".chip", chipsWrap).forEach((c, i) =>
+            c.setAttribute("aria-pressed", String(categories[i] === cat)));
+          render();
+        });
+        chipsWrap.appendChild(b);
+      });
+      chipsFor = lang;
+    }
+
+    search.addEventListener("input", () => {
+      query = search.value.trim().toLowerCase();
+      render();
+    });
+
+    savedBtn.addEventListener("click", () => {
+      savedOnly = !savedOnly;
+      savedBtn.setAttribute("aria-pressed", String(savedOnly));
+      render();
+    });
+
+    function render() {
+      if (chipsFor !== lang) buildChips();
+      const list = C.scams.filter((s) => {
+        if (category !== "All" && s.tag !== category) return false;
+        if (savedOnly && !saved.has(s.id)) return false;
+        if (!query) return true;
+        return (s.title + " " + s.blurb + " " + s.tag + " " + s.flags.join(" ")).toLowerCase().includes(query);
+      });
+
+      grid.innerHTML = list.map((s) => `
+        <article class="scam-card" tabindex="0" role="button" data-id="${s.id}" aria-label="${esc(T("lib.open", { title: s.title }))}">
+          <span class="scam-emoji" aria-hidden="true">${s.emoji}</span>
+          <h3>${esc(s.title)}</h3>
+          <p>${esc(s.blurb)}</p>
+          <div class="scam-foot">
+            <span class="tag">${esc(tagLabel(s.tag))}</span>
+            <span class="sev ${s.severity}">${s.severity === "high" ? T("lib.highRisk") : T("lib.watchOut")}</span>
+            <button class="star ${saved.has(s.id) ? "on" : ""}" data-star="${s.id}" aria-label="${esc(saved.has(s.id) ? T("lib.removeBookmark", { title: s.title }) : T("lib.bookmark", { title: s.title }))}" aria-pressed="${saved.has(s.id)}">${saved.has(s.id) ? "★" : "☆"}</button>
+          </div>
+        </article>`).join("");
+
+      empty.hidden = list.length !== 0;
+      savedCount.textContent = String(saved.size);
+    }
+
+    grid.addEventListener("click", (e) => {
+      const star = e.target.closest("[data-star]");
+      if (star) {
+        e.stopPropagation();
+        const id = star.dataset.star;
+        if (saved.has(id)) saved.delete(id); else saved.add(id);
+        store.set("cs_saved", Array.from(saved));
+        render();
+        toast(saved.has(id) ? T("toast.saved") : T("toast.removed"));
+        return;
+      }
+      const card = e.target.closest(".scam-card");
+      if (card) openDialog(card.dataset.id);
+    });
+
+    grid.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        const card = e.target.closest(".scam-card");
+        if (card && !e.target.closest("[data-star]")) {
+          e.preventDefault();
+          openDialog(card.dataset.id);
+        }
+      }
+    });
+
+    function openDialog(id) {
+      const s = C.scams.find((x) => x.id === id);
+      if (!s) return;
+      openId = id;
+      dialogBody.innerHTML = `
+        <div class="dialog-inner">
+          <div class="d-title">
+            <span class="scam-emoji" aria-hidden="true">${s.emoji}</span>
+            <div>
+              <h3>${esc(s.title)}</h3>
+              <div class="scam-foot" style="margin-top:8px">
+                <span class="tag">${esc(tagLabel(s.tag))}</span>
+                <span class="sev ${s.severity}">${s.severity === "high" ? T("lib.highRisk") : T("lib.watchOut")}</span>
+              </div>
+            </div>
+          </div>
+          <p class="d-blurb">${esc(s.blurb)}</p>
+          <div class="d-sec">
+            <h5>${T("dialog.how")}</h5>
+            <ul>${s.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+          </div>
+          <div class="d-sec why">
+            <h5>${T("dialog.flags")}</h5>
+            <ul>${s.flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+          </div>
+          <div class="d-sec do">
+            <h5>${T("dialog.do")}</h5>
+            <ul>${s.action.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+          </div>
+          <div class="hp-actions">
+            <a class="btn btn-danger" href="tel:1930">📞 1930</a>
+            <a class="btn btn-ghost" href="#help" data-close>${T("dialog.openFlow")}</a>
+            <button class="btn btn-ghost" data-save>${saved.has(s.id) ? T("dialog.saved") : T("dialog.save")}</button>
+          </div>
+        </div>`;
+      $("[data-save]", dialogBody).addEventListener("click", (e) => {
+        if (saved.has(s.id)) saved.delete(s.id); else saved.add(s.id);
+        store.set("cs_saved", Array.from(saved));
+        e.target.textContent = saved.has(s.id) ? T("dialog.saved") : T("dialog.save");
+        render();
+      });
+      $("[data-close]", dialogBody)?.addEventListener("click", () => dialog.close());
+      if (!dialog.open) dialog.showModal();
+    }
+
+    $("#dialogClose").addEventListener("click", () => {
+      openId = null;
+      dialog.close();
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) {
+        openId = null;
+        dialog.close();
+      }
+    });
+
+    redraws.push(() => {
+      buildChips();
+      render();
+      if (openId && dialog.open) openDialog(openId);
+    });
+
+    buildChips();
+    render();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* QUIZ                                                              */
+  /* ---------------------------------------------------------------- */
+  function initQuiz() {
+    const body = $("#quizBody");
+    const bar = $("#quizBar");
+    const stepLabel = $("#quizStep");
+    const scoreEl = $("#quizScore");
+    const streakEl = $("#quizStreak");
+    const total = QUIZ.length;
+
+    let ids = [];
+    let index = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let answered = null;
+
+    let lastRound = null;
+
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    function current() {
+      return C.quiz.find((q) => q.id === ids[index]) || C.quiz[0];
+    }
+
+    function start() {
+      ids = shuffle(QUIZ.map((q) => q.id));
+      index = 0; score = 0; streak = 0; bestStreak = 0; answered = null;
+      lastRound = null;
+      scoreEl.textContent = "0";
+      streakEl.textContent = "0";
+      render();
+    }
+
+    function render() {
+      if (index >= ids.length) return finish();
+      const q = current();
+      bar.style.width = `${(index / ids.length) * 100}%`;
+      stepLabel.textContent = T("quiz.question", { n: index + 1, total: ids.length });
+      body.innerHTML = `
+        <div class="chat">
+          <div class="chat-avatar" aria-hidden="true">${q.channel === "Phone call" || q.channel === "फ़ोन कॉल" ? "☎️" : q.channel === "App notification" || q.channel === "ऐप सूचना" ? "🔔" : q.channel === "SMS" ? "💬" : "🟢"}</div>
+          <div class="chat-main">
+            <p class="chat-from">${esc(q.from)} <span class="chat-channel">${esc(q.channel)}</span></p>
+            <div class="chat-bubble">${esc(q.message)}</div>
+          </div>
+        </div>
+        <div class="quiz-actions">
+          <button class="answer-btn scam" data-answer="scam">${T("quiz.answer.scam")}<small>${T("quiz.answer.scamSub")}</small></button>
+          <button class="answer-btn safe" data-answer="legit">${T("quiz.answer.safe")}<small>${T("quiz.answer.safeSub")}</small></button>
+        </div>
+        <div id="quizFeedback"></div>`;
+      $$(".answer-btn", body).forEach((btn) => btn.addEventListener("click", () => answer(btn.dataset.answer)));
+      if (answered) paintAnswer(answered, false);
+    }
+
+    function answer(choice) {
+      if (answered) return;
+      answered = choice;
+      paintAnswer(choice, true);
+    }
+
+    function paintAnswer(choice, applyScore) {
+      const q = current();
+      const correct = choice === q.verdict;
+      const btns = $$(".answer-btn", body);
+
+      btns.forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.answer === q.verdict) b.classList.add("correct");
+        else if (b.dataset.answer === choice) b.classList.add("wrong");
+      });
+
+      if (applyScore) {
+        if (correct) {
+          score++;
+          streak++;
+          bestStreak = Math.max(bestStreak, streak);
+          scoreEl.textContent = String(score);
+          streakEl.textContent = String(streak);
+        } else {
+          streak = 0;
+          streakEl.textContent = "0";
+        }
+      }
+
+      const fb = $("#quizFeedback");
+      fb.innerHTML = `
+        <div class="feedback ${correct ? "good" : "bad"}">
+          <h4>${correct ? T("quiz.fbCorrect") : T("quiz.fbWrong")} — ${q.verdict === "scam" ? T("quiz.fbScam") : T("quiz.fbLegit")}</h4>
+          <p>${esc(q.why)}</p>
+          <p class="tell">💡 ${esc(q.tell)}</p>
+          <button class="btn btn-primary btn-sm" id="quizNext">${index + 1 === ids.length ? T("quiz.result") : T("quiz.next")}</button>
+        </div>`;
+      $("#quizNext").addEventListener("click", () => {
+        index++;
+        answered = null;
+        render();
+      });
+      if (applyScore) $("#quizNext").focus();
+    }
+
+    function rankIndex() {
+      if (score === total) return 1;
+      if (score >= total - 2) return 2;
+      if (score >= total - 4) return 3;
+      if (score >= total - 6) return 4;
+      return 5;
+    }
+
+    function finish() {
+      bar.style.width = "100%";
+      stepLabel.textContent = T("quiz.answered", { total: ids.length });
+      const best = Math.max(score, store.get("cs_quiz_best", 0));
+      store.set("cs_quiz_best", best);
+      const rank = T("quiz.rank" + rankIndex());
+      lastRound = { score, rank, best };
+
+      body.innerHTML = `
+        <div class="quiz-end">
+          <div class="score-big">${score}<span style="font-size:1.6rem;color:var(--muted)">/${total}</span></div>
+          <h3>${esc(rank)}</h3>
+          <p>${esc(T("quiz.blurb" + rankIndex()))}</p>
+          <p class="muted small" style="margin-top:14px">${esc(T("quiz.best", { streak: bestStreak, best, total }))}</p>
+          <div class="end-actions">
+            <button class="btn btn-primary" id="quizAgain">${T("quiz.again")}</button>
+            <button class="btn btn-ghost" id="quizShare">${T("quiz.share")}</button>
+            <a class="btn btn-ghost" href="#library">${T("quiz.explore")}</a>
+          </div>
+        </div>`;
+
+      $("#quizAgain").addEventListener("click", start);
+      $("#quizShare").addEventListener("click", () => {
+        const text = `${T("quiz.shareText", { score, total, rank })}\n${location.origin}${location.pathname}#quiz`;
+        if (navigator.share) {
+          navigator.share({ title: T("quiz.shareTitle"), text }).catch(() => {});
+        } else {
+          copyText(text).then(() => toast(T("toast.copied"))).catch(() => toast(T("toast.copyFail")));
+        }
+      });
+    }
+
+    redraws.push(() => {
+      if (index >= ids.length || lastRound) finish();
+      else render();
+    });
+
+    ids = QUIZ.map((q) => q.id);
+    start();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* DECODER                                                           */
+  /* ---------------------------------------------------------------- */
+  function initDecoder() {
+    const input = $("#decodeInput");
+    const btn = $("#decodeBtn");
+    const clear = $("#decodeClear");
+    const result = $("#decodeResult");
+    const samples = $("#decodeSamples");
+
+    function buildSamples() {
+      samples.innerHTML = "";
+      C.samples.forEach((sample, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sample-btn";
+        b.textContent = T("decoder.example", { n: i + 1 });
+        b.addEventListener("click", () => {
+          input.value = sample;
+          input.focus();
+          analyze();
+        });
+        samples.appendChild(b);
+      });
+    }
+
+    function levelOf(weight) {
+      if (weight >= 15) return "critical";
+      if (weight >= 10) return "high";
+      return "medium";
+    }
+
+    function levelLabel(level) {
+      if (level === "critical") return T("decoder.critical");
+      if (level === "high") return T("decoder.high");
+      return T("decoder.caution");
+    }
+
+    function analyze() {
+      const raw = input.value.trim();
+      if (!raw) {
+        result.innerHTML = `<p class="muted">${esc(T("decoder.empty"))}</p>`;
+        return;
+      }
+
+      const hits = [];
+      C.rules.forEach((rule) => {
+        const match = raw.match(rule.re);
+        if (match) hits.push({ label: rule.label, tip: rule.tip, w: rule.w, match: match[0] });
+      });
+
+      let score = Math.min(100, hits.reduce((sum, h) => sum + h.w, 0));
+
+      // extra structural signals
+      const moneyPattern = /\b(rs\.?|₹)\s?[\d,]{3,}/i.test(raw);
+      const phonePattern = /\b[6-9]\d{9}\b/.test(raw.replace(/[^\d]/g, " "));
+      const capsRatio = raw.length > 24 ? (raw.match(/[A-Z]/g) || []).length / raw.length : 0;
+      if (moneyPattern) score = Math.min(100, score + 8);
+      if (phonePattern) score = Math.min(100, score + 6);
+      if (capsRatio > 0.35) score = Math.min(100, score + 6);
+
+      hits.sort((a, b) => b.w - a.w);
+
+      let dialLabel, verdictKey, dialColor;
+      if (score >= 70) {
+        dialLabel = T("decoder.critical"); dialColor = "#fb7185"; verdictKey = "decoder.verdictCritical";
+      } else if (score >= 40) {
+        dialLabel = T("decoder.high"); dialColor = "#fb923c"; verdictKey = "decoder.verdictHigh";
+      } else if (score >= 15) {
+        dialLabel = T("decoder.caution"); dialColor = "#fbbf24"; verdictKey = "decoder.verdictCaution";
+      } else {
+        dialLabel = T("decoder.low"); dialColor = "#34d399"; verdictKey = "decoder.verdictLow";
+      }
+
+      const countText = hits.length === 1
+        ? T("decoder.patterns", { n: hits.length })
+        : T("decoder.patternsPlural", { n: hits.length });
+      const strongest = hits.length ? " · " + T("decoder.strongest", { label: hits[0].label }) : "";
+
+      result.innerHTML = `
+        <div class="risk-head">
+          <div class="risk-dial" style="--r:${score};--dial:${dialColor}"><span>${score}</span></div>
+          <div class="risk-text">
+            <h4>${esc(T("decoder.riskTitle", { level: dialLabel }))}</h4>
+            <p>${esc(countText)}${esc(strongest)}</p>
+          </div>
+        </div>
+        ${hits.length ? `<div class="flag-list">${hits.map((h) => `
+          <div class="flag">
+            <span class="flag-sev ${levelOf(h.w)}">${esc(levelLabel(levelOf(h.w)))}</span>
+            <div>
+              <strong>${esc(h.label)} <span class="muted small">· “${esc(h.match.trim().slice(0, 40))}”</span></strong>
+              <p>${esc(h.tip)}</p>
+            </div>
+          </div>`).join("")}</div>` : ""}
+        <div class="verdict-box ${score >= 15 ? "danger" : "safe"}">${esc(T(verdictKey))}</div>
+        <div class="hp-actions" style="margin-top:18px">
+          <a class="btn btn-danger btn-sm" href="tel:1930">${T("help.call")}</a>
+          <a class="btn btn-ghost btn-sm" href="https://cybercrime.gov.in" target="_blank" rel="noopener">${T("help.portal")}</a>
+        </div>`;
+    }
+
+    btn.addEventListener("click", analyze);
+    clear.addEventListener("click", () => {
+      input.value = "";
+      result.innerHTML = "";
+      input.focus();
+    });
+    input.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") analyze();
+    });
+
+    redraws.push(() => {
+      buildSamples();
+      if (input.value.trim()) analyze();
+    });
+
+    buildSamples();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* CHECKLIST / TOOLKIT                                               */
+  /* ---------------------------------------------------------------- */
+  function initToolkit() {
+    const list = $("#checklist");
+    const ring = $("#toolkitRing");
+    const pct = $("#toolkitPct");
+    const status = $("#toolkitStatus");
+    const sub = $("#toolkitSub");
+    let done = new Set(store.get("cs_checklist", []));
+    let listFor = null;
+
+    function buildList() {
+      list.innerHTML = C.checklist.map((item) => `
+        <label class="check">
+          <input type="checkbox" data-id="${item.id}" ${done.has(item.id) ? "checked" : ""} />
+          <span>${esc(item.text)}</span>
+        </label>`).join("");
+      listFor = lang;
+    }
+
+    function update(save) {
+      if (listFor !== lang) buildList();
+      const count = C.checklist.filter((i) => done.has(i.id)).length;
+      const percent = Math.round((count / C.checklist.length) * 100);
+      ring.style.setProperty("--p", String(percent));
+      pct.textContent = percent + "%";
+      sub.textContent = T("toolkit.count", { done: count, total: C.checklist.length });
+      if (percent === 100) status.textContent = T("toolkit.statusFull");
+      else if (percent >= 60) status.textContent = T("toolkit.statusHigh");
+      else if (percent >= 25) status.textContent = T("toolkit.statusMid");
+      else status.textContent = T("toolkit.statusLow");
+      if (save) store.set("cs_checklist", Array.from(done));
+    }
+
+    list.addEventListener("change", (e) => {
+      const id = e.target.dataset.id;
+      if (!id) return;
+      if (e.target.checked) done.add(id); else done.delete(id);
+      update(true);
+    });
+
+    $("#resetPlan").addEventListener("click", () => {
+      done = new Set();
+      $$("input[type=checkbox]", list).forEach((c) => { c.checked = false; });
+      update(true);
+      toast(T("toolkit.toastReset"));
+    });
+
+    $("#downloadPlan").addEventListener("click", () => {
+      const count = C.checklist.filter((i) => done.has(i.id)).length;
+      const text =
+        T("plan.title") + "\n" + "=".repeat(40) + "\n" +
+        T("plan.generated", { date: new Date().toLocaleDateString(), done: count, total: C.checklist.length }) + "\n\n" +
+        C.checklist.map((i) => `${done.has(i.id) ? "[x]" : "[ ]"} ${i.text}`).join("\n") +
+        "\n\n" + T("plan.emergency") + "\n" + "-".repeat(40) + "\n" +
+        T("plan.emergencyBody") + "\n\n" +
+        T("plan.golden") + "\n" + T("plan.never") + "\n";
+      download("my-cyber-safety-plan.txt", text).then((ok) =>
+        toast(ok ? T("toolkit.toastSaved") : T("toast.saveFail")));
+    });
+
+    redraws.push(() => {
+      buildList();
+      update(false);
+    });
+
+    buildList();
+    update(false);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* SHARE CARD                                                        */
+  /* ---------------------------------------------------------------- */
+  function initShare() {
+    const canvas = $("#shareCanvas");
+    const ctx = canvas.getContext("2d");
+    const tipsWrap = $("#shareTips");
+    const W = canvas.width, H = canvas.height;
+    let current = 0;
+    let tipsFor = null;
+
+    function buildTips() {
+      tipsWrap.innerHTML = "";
+      C.tips.forEach((tip, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = `${tip.emoji} ${tip.title}`;
+        b.setAttribute("aria-pressed", String(i === current));
+        b.addEventListener("click", () => {
+          current = i;
+          $$(".chip", tipsWrap).forEach((c, ci) => c.setAttribute("aria-pressed", String(ci === i)));
+          draw();
+        });
+        tipsWrap.appendChild(b);
+      });
+      tipsFor = lang;
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrap(text, maxWidth) {
+      const lines = [];
+      text.split("\n").forEach((paragraph) => {
+        if (!paragraph.trim()) { lines.push(""); return; }
+        let line = "";
+        paragraph.split(" ").forEach((word) => {
+          const test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        });
+        if (line) lines.push(line);
+      });
+      return lines;
+    }
+
+    function draw() {
+      if (tipsFor !== lang) buildTips();
+      const tip = C.tips[current];
+      const disp = lang === "hi"
+        ? "'Noto Sans Devanagari','Space Grotesk',system-ui,sans-serif"
+        : "'Space Grotesk','Plus Jakarta Sans',system-ui,sans-serif";
+      const body = lang === "hi"
+        ? "'Noto Sans Devanagari','Plus Jakarta Sans',system-ui,sans-serif"
+        : "'Plus Jakarta Sans',system-ui,sans-serif";
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#0b1020");
+      bg.addColorStop(0.55, "#151033");
+      bg.addColorStop(1, "#1b0f24");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const glow = (x, y, r, color) => {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      glow(140, 120, 460, "rgba(139,92,246,0.55)");
+      glow(W - 90, 380, 420, "rgba(34,211,238,0.35)");
+      glow(W * 0.4, H - 60, 500, "rgba(244,114,182,0.25)");
+
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 3;
+      roundRect(46, 46, W - 92, H - 92, 44);
+      ctx.stroke();
+
+      // badge
+      ctx.fillStyle = "rgba(163,230,53,0.14)";
+      roundRect(96, 116, 404, 66, 33);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(163,230,53,0.5)";
+      ctx.lineWidth = 2;
+      roundRect(96, 116, 404, 66, 33);
+      ctx.stroke();
+      ctx.fillStyle = "#d9f99d";
+      ctx.font = `700 27px ${body}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(T("share.cardBadge"), 128, 152);
+
+      // emoji
+      ctx.font = "135px system-ui, 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(tip.emoji, 96, 350);
+
+      // headline
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 ${lang === "hi" ? 64 : 74}px ${disp}`;
+      const headLines = wrap(tip.title, W - 200).slice(0, 2);
+      let y = 470;
+      headLines.forEach((line) => {
+        ctx.fillText(line, 96, y);
+        y += lang === "hi" ? 84 : 88;
+      });
+
+      // accent rule
+      const rule = ctx.createLinearGradient(96, 0, 380, 0);
+      rule.addColorStop(0, "#a3e635");
+      rule.addColorStop(1, "#22d3ee");
+      ctx.fillStyle = rule;
+      roundRect(96, y - 20, 210, 8, 4);
+      ctx.fill();
+
+      // body
+      ctx.fillStyle = "rgba(233,238,255,0.9)";
+      ctx.font = `400 ${lang === "hi" ? 36 : 41}px ${body}`;
+      y += lang === "hi" ? 76 : 70;
+      const lineStep = lang === "hi" ? 58 : 60;
+      const bodyLines = wrap(tip.body, W - 210).slice(0, 9);
+      bodyLines.forEach((line) => {
+        ctx.fillText(line, 96, y);
+        y += lineStep;
+      });
+
+      // footer
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(96, H - 260);
+      ctx.lineTo(W - 96, H - 260);
+      ctx.stroke();
+
+      ctx.fillStyle = "#a3e635";
+      ctx.font = `700 40px ${body}`;
+      ctx.fillText(T("share.cardFooter1"), 96, H - 190);
+
+      ctx.fillStyle = "rgba(233,238,255,0.66)";
+      ctx.font = `400 30px ${body}`;
+      ctx.fillText(T("share.cardFooter2"), 96, H - 136);
+
+      ctx.fillStyle = "rgba(233,238,255,0.4)";
+      ctx.font = `600 25px ${body}`;
+      ctx.fillText(T("share.cardFooter3"), 96, H - 82);
+    }
+
+    draw();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(draw).catch(() => {});
+    }
+
+    $("#downloadCard").addEventListener("click", () => {
+      canvas.toBlob((blob) => {
+        if (!blob) return toast(T("share.cardFail"));
+        saveBlob(blob, `cybershield-${SHARE_TIPS[current].id}.png`, "image/png")
+          .then((ok) => toast(ok ? T("share.downloaded") : T("toast.saveFail")));
+      }, "image/png");
+    });
+
+    function tipText() {
+      const tip = C.tips[current];
+      return `${tip.emoji} ${tip.title}\n\n${tip.body}\n\n— ${T("share.sig")}`;
+    }
+
+    $("#copyTip").addEventListener("click", () => {
+      copyText(tipText()).then(() => toast(T("share.copied"))).catch(() => toast(T("toast.copyFail")));
+    });
+
+    $("#shareCard").addEventListener("click", () => {
+      canvas.toBlob((blob) => {
+        const tip = C.tips[current];
+        if (navigator.share && blob && navigator.canShare && navigator.canShare({ files: [new File([blob], "cybershield.png", { type: "image/png" })] })) {
+          const file = new File([blob], "cybershield.png", { type: "image/png" });
+          navigator.share({ files: [file], title: tip.title, text: tipText() }).catch(() => {});
+        } else if (navigator.share) {
+          navigator.share({ title: tip.title, text: tipText() }).catch(() => {});
+        } else {
+          copyText(tipText()).then(() => toast(T("share.shareUnavailable"))).catch(() => toast(T("toast.copyFail")));
+        }
+      }, "image/png");
+    });
+
+    redraws.push(() => {
+      buildTips();
+      draw();
+    });
+
+    buildTips();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* PHONE SCAN — uses the Android bridge when present              */
+  /* ---------------------------------------------------------------- */
+  function initScan() {
+    const mount = $("#scanBody");
+    if (!mount) return;
+    const bridge = window.AndroidScan;
+    const native = !!(bridge && typeof bridge.scan === "function");
+
+    const BRANDS = ["sbi", "state bank", "hdfc", "icici", "axis", "kotak", "punjab national", "pnb",
+      "bank of baroda", "canara", "union bank", "idbi", "paytm", "phonepe", "google pay", "gpay",
+      "bhim", "amazon pay", "airtel money", "indusind", "yes bank", "federal bank"];
+
+    const PERM_RULES = [
+      { perms: ["android.permission.READ_SMS", "android.permission.RECEIVE_SMS", "android.permission.SEND_SMS"], weight: 30, severity: "high", why: "scan.whySms" },
+      { perms: ["android.permission.SYSTEM_ALERT_WINDOW"], weight: 20, severity: "high", why: "scan.whyOverlay" },
+      { perms: ["android.permission.REQUEST_INSTALL_PACKAGES"], weight: 15, severity: "medium", why: "scan.whyInstall" },
+      { perms: ["android.permission.READ_CONTACTS"], weight: 12, severity: "medium", why: "scan.whyContacts" }
+    ];
+
+    let state = native ? "idle" : "web";
+    let result = null;
+    let lastScan = store.get("cs_last_scan", null);
+
+    function fmtTime(ts) {
+      try {
+        return new Date(ts).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { dateStyle: "medium", timeStyle: "short" });
+      } catch (e) { return new Date(ts).toLocaleString(); }
+    }
+
+    function analyze(raw) {
+      const apps = (raw && raw.apps) || [];
+      const findings = [];
+      const risky = new Set();
+      const hidden = new Set();
+      const sideloaded = new Set();
+      const seen = new Set();
+      let score = 0;
+
+      const push = (app, severity, weight, whyKey) => {
+        const key = app.pkg + "|" + whyKey;
+        if (seen.has(key)) return;
+        seen.add(key);
+        findings.push({ app, severity, weight, why: whyKey });
+        score += weight;
+        if (severity !== "low") risky.add(app.pkg);
+      };
+
+      apps.forEach((app) => {
+        const perms = app.perms || [];
+        if (app.hiddenLauncher) { hidden.add(app.pkg); push(app, "high", 35, "scan.whyDisabled"); }
+        else if (app.noLauncher) { hidden.add(app.pkg); push(app, "medium", 12, "scan.whyHidden"); }
+
+        if (app.accessibility) push(app, "high", 40, "scan.whyAccessibility");
+        if (app.admin) push(app, "high", 30, "scan.whyAdmin");
+        if (app.notifListener) push(app, "medium", 18, "scan.whyNotif");
+
+        const label = (app.label || "").toLowerCase();
+        const branded = BRANDS.some((b) => label.indexOf(b) !== -1);
+        if (app.sideloaded) {
+          sideloaded.add(app.pkg);
+          if (branded) push(app, "high", 40, "scan.whyImpersonation");
+          else if (perms.length || app.noLauncher || app.hiddenLauncher) push(app, "medium", 12, "scan.whySideload");
+        }
+
+        PERM_RULES.forEach((rule) => {
+          if (rule.perms.some((p) => perms.indexOf(p) !== -1)) push(app, rule.severity, rule.weight, rule.why);
+        });
+
+        if (app.debuggable) push(app, "low", 8, "scan.whyDebug");
+      });
+
+      const order = { high: 0, medium: 1, low: 2 };
+      findings.sort((a, b) => order[a.severity] - order[b.severity] || (a.app.label || "").localeCompare(b.app.label || ""));
+
+      return {
+        score: Math.min(100, score),
+        findings,
+        counts: { apps: apps.length, hidden: hidden.size, sideloaded: sideloaded.size, risky: risky.size },
+        device: (raw && raw.device) || null
+      };
+    }
+
+    function verdictOf(score) {
+      if (score >= 55) return { title: "scan.verdictHigh", body: "scan.verdictHighBody", color: "#fb7185" };
+      if (score >= 20) return { title: "scan.verdictMedium", body: "scan.verdictMediumBody", color: "#fbbf24" };
+      return { title: "scan.verdictLow", body: "scan.verdictLowBody", color: "#34d399" };
+    }
+
+    function sevLabel(sev) {
+      return sev === "high" ? T("scan.sevHigh") : sev === "medium" ? T("scan.sevMedium") : T("scan.sevLow");
+    }
+
+    function limits() {
+      return `<div class="scan-limits">
+        <h4>${esc(T("scan.limitsTitle"))}</h4>
+        <ul>
+          <li>${esc(T("scan.limits1"))}</li>
+          <li>${esc(T("scan.limits2"))}</li>
+          <li>${esc(T("scan.limits3"))}</li>
+        </ul>
+      </div>`;
+    }
+
+    function manualAudit() {
+      const steps = [1, 2, 3, 4, 5].map((i) => `
+        <li>
+          <span class="audit-num">${i}</span>
+          <div><h4>${esc(T("scan.manual" + i + "t"))}</h4><p>${esc(T("scan.manual" + i + "b"))}</p></div>
+        </li>`).join("");
+      return `<h3 style="font-size:1.05rem;margin:22px 0 4px">${esc(T("scan.manualTitle"))}</h3>
+        <ol class="audit">${steps}</ol>`;
+    }
+
+    function deviceLine(device) {
+      if (!device) return "";
+      return `<p class="scan-note">${esc(T("scan.device", { model: device.model || "", release: device.release || "", apps: device.apps || 0 }))}</p>`;
+    }
+
+    function renderWeb() {
+      mount.innerHTML = `
+        <div class="scan-head">
+          <div class="radar idle" aria-hidden="true"><span></span></div>
+          <div>
+            <span class="scan-badge web">🌐 ${esc(T("scan.webBadge"))}</span>
+            <h3>${esc(T("scan.webTitle"))}</h3>
+            <p>${esc(T("scan.webBody"))}</p>
+          </div>
+        </div>
+        ${manualAudit()}
+        ${limits()}`;
+    }
+
+    function renderIdle() {
+      mount.innerHTML = `
+        <div class="scan-head">
+          <div class="radar idle" aria-hidden="true"><span></span></div>
+          <div>
+            <span class="scan-badge">📱 ${esc(T("scan.badge"))}</span>
+            <h3>${esc(T("scan.nativeTitle"))}</h3>
+            <p>${esc(T("scan.nativeReady"))}</p>
+            ${deviceLine(result && result.device)}
+          </div>
+        </div>
+        <div class="scan-cta">
+          <button class="btn btn-primary" data-scan-start>${esc(T("scan.start"))}</button>
+          ${lastScan ? `<span class="scan-note">${esc(T("scan.lastScan", { time: fmtTime(lastScan) }))}</span>` : ""}
+        </div>
+        ${limits()}`;
+    }
+
+    function renderScanning() {
+      mount.innerHTML = `
+        <div class="scan-head">
+          <div class="radar" aria-hidden="true"><span></span></div>
+          <div>
+            <span class="scan-badge">📱 ${esc(T("scan.badge"))}</span>
+            <h3>${esc(T("scan.scanning"))}</h3>
+            <div class="scan-steps">
+              <div class="scan-step"><i></i>${esc(T("scan.step1"))}</div>
+              <div class="scan-step"><i></i>${esc(T("scan.step2"))}</div>
+              <div class="scan-step"><i></i>${esc(T("scan.step3"))}</div>
+              <div class="scan-step"><i></i>${esc(T("scan.step4"))}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderResults() {
+      const v = verdictOf(result.score);
+      const findings = result.findings.length
+        ? `<div class="scan-findings">${result.findings.map((f) => `
+            <div class="finding sev-${f.severity}">
+              <span class="finding-sev ${f.severity}">${esc(sevLabel(f.severity))}</span>
+              <div class="finding-body">
+                <strong>${esc(f.app.label || f.app.pkg)}</strong>
+                <span class="pkg">${esc(f.app.pkg)}</span>
+                <p>${esc(T(f.why))}</p>
+              </div>
+              <div class="finding-actions">
+                <button class="mini-btn danger" data-uninstall="${esc(f.app.pkg)}">${esc(T("scan.actionUninstall"))}</button>
+                <button class="mini-btn" data-info="${esc(f.app.pkg)}">${esc(T("scan.actionInfo"))}</button>
+              </div>
+            </div>`).join("")}</div>`
+        : `<div class="verdict-box safe" style="margin-bottom:18px">
+            <strong>${esc(T("scan.noFindings"))}</strong><br>${esc(T("scan.noFindingsBody"))}
+          </div>`;
+
+      mount.innerHTML = `
+        <div class="scan-head" style="margin-bottom:10px">
+          <div>
+            <span class="scan-badge">📱 ${esc(T("scan.badge"))}</span>
+            ${deviceLine(result.device)}
+          </div>
+        </div>
+        <div class="scan-verdict">
+          <div class="risk-dial" style="--r:${result.score};--dial:${v.color}"><span>${result.score}</span></div>
+          <div>
+            <h4>${esc(T(v.title))}</h4>
+            <p>${esc(T(v.body))}</p>
+          </div>
+        </div>
+        <div class="scan-stats">
+          <div class="scan-stat"><b>${result.counts.apps}</b><span>${esc(T("scan.apps"))}</span></div>
+          <div class="scan-stat"><b>${result.counts.hidden}</b><span>${esc(T("scan.hidden"))}</span></div>
+          <div class="scan-stat"><b>${result.counts.sideloaded}</b><span>${esc(T("scan.sideloaded"))}</span></div>
+          <div class="scan-stat"><b>${result.counts.risky}</b><span>${esc(T("scan.risky"))}</span></div>
+        </div>
+        ${result.findings.length ? `<h3 style="font-size:1.05rem;margin:0 0 12px">${esc(T("scan.findings"))}</h3>` : ""}
+        ${findings}
+        <div class="scan-cta" style="margin-top:20px">
+          <button class="btn btn-ghost" data-scan-start>${esc(T("scan.again"))}</button>
+          ${lastScan ? `<span class="scan-note">${esc(T("scan.lastScan", { time: fmtTime(lastScan) }))}</span>` : ""}
+        </div>
+        <div class="scan-settings">
+          <button class="mini-btn" data-settings="accessibility">${esc(T("scan.actionAccessibility"))}</button>
+          <button class="mini-btn" data-settings="admin">${esc(T("scan.actionAdmin"))}</button>
+          <button class="mini-btn" data-settings="notifications">${esc(T("scan.actionNotifications"))}</button>
+        </div>
+        ${limits()}`;
+    }
+
+    function render() {
+      if (!native) return renderWeb();
+      if (state === "scanning") return renderScanning();
+      if (state === "done" && result) return renderResults();
+      return renderIdle();
+    }
+
+    function callBridge(fn, arg) {
+      try { bridge[fn](arg); } catch (e) { toast(T("scan.error")); }
+    }
+
+    function run() {
+      if (!native) return;
+      state = "scanning";
+      render();
+      setTimeout(() => {
+        try {
+          const raw = JSON.parse(bridge.scan());
+          result = analyze(raw);
+          lastScan = Date.now();
+          store.set("cs_last_scan", lastScan);
+          state = "done";
+          render();
+        } catch (e) {
+          state = "idle";
+          render();
+          toast(T("scan.error"));
+        }
+      }, 1150);
+    }
+
+    mount.addEventListener("click", (e) => {
+      if (e.target.closest("[data-scan-start]")) return run();
+      const un = e.target.closest("[data-uninstall]");
+      if (un) return callBridge("uninstall", un.dataset.uninstall);
+      const info = e.target.closest("[data-info]");
+      if (info) return callBridge("appInfo", info.dataset.info);
+      const settings = e.target.closest("[data-settings]");
+      if (settings) return callBridge("openSettings", settings.dataset.settings);
+    });
+
+    redraws.push(render);
+    render();
+  }
+
+  /* ---------------------------------------------------------------- */
+  function boot() {
+    document.documentElement.lang = lang;
+    applyStaticText(lang);
+
+    initNav();
+    initReveal();
+    initHelp();
+    initScan();
+    initLibrary();
+    initQuiz();
+    initDecoder();
+    initToolkit();
+    initShare();
+    initLangSwitch();
+
+    if (location.hash) {
+      const target = $(location.hash);
+      if (target) setTimeout(() => target.scrollIntoView({ behavior: "auto", block: "start" }), 60);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();

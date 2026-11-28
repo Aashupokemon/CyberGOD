@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Builds a signed, installable CyberShield APK without Gradle.
+#
+#   ./build.sh
+#
+# Requires: Android SDK (build-tools 35.0.0 + platforms/android-35) and a JDK.
+# On this machine the JDK ships with Android Studio; override with JAVA_HOME.
+#
+# Pipeline: javac -> d8 -> aapt2 link -> add classes.dex -> zipalign -> apksigner
+set -euo pipefail
+cd "$(dirname "$0")"
+
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-C:/Users/AYUSH/AppData/Local/Android/Sdk}}"
+BT="${BUILD_TOOLS:-$SDK/build-tools/35.0.0}"
+PLATFORM="${PLATFORM_DIR:-$SDK/platforms/android-35}"
+JAVA_HOME="${JAVA_HOME:-C:/Program Files/Android/Android Studio/jbr}"
+export JAVA_HOME
+
+JAVAC="$JAVA_HOME/bin/javac.exe"
+JAR="$JAVA_HOME/bin/jar.exe"
+KEYTOOL="$JAVA_HOME/bin/keytool.exe"
+ANDROID_JAR="$PLATFORM/android.jar"
+
+OUT=build
+APK="CyberShield.apk"
+
+for tool in "$JAVAC" "$ANDROID_JAR" "$BT/aapt2.exe" "$BT/d8.bat" "$BT/zipalign.exe" "$BT/apksigner.bat"; do
+  [ -e "$tool" ] || { echo "Missing build tool: $tool" >&2; exit 1; }
+done
+
+rm -rf "$OUT"
+mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/assets"
+
+echo "== 1/6 bundle web assets =="
+# Keep assets flat: aapt2 on Windows writes subdirectory separators as '\\',
+# which Android's asset manager cannot open. Flat files stay portable.
+cp ../index.html ../styles.css ../data.js ../i18n.js ../app.js "$OUT/assets/"
+
+echo "== 2/6 compile java =="
+"$JAVAC" --release 11 -Xlint:-options \
+  -classpath "$ANDROID_JAR" \
+  -d "$OUT/classes" \
+  src/com/cybershield/app/*.java
+
+echo "== 3/6 dex =="
+find "$OUT/classes" -name '*.class' > "$OUT/classes.txt"
+# shellcheck disable=SC2046
+"$BT/d8.bat" --min-api 24 --lib "$ANDROID_JAR" --output "$OUT/dex" $(cat "$OUT/classes.txt")
+[ -f "$OUT/dex/classes.dex" ] || { echo "d8 produced no classes.dex" >&2; exit 1; }
+
+echo "== 4/6 link resources =="
+"$BT/aapt2.exe" compile --dir res -o "$OUT/res.zip"
+"$BT/aapt2.exe" link \
+  -o "$OUT/base.apk" \
+  -I "$ANDROID_JAR" \
+  --manifest AndroidManifest.xml \
+  -A "$OUT/assets" \
+  --min-sdk-version 24 \
+  --target-sdk-version 35 \
+  --version-code 1 \
+  --version-name 1.0 \
+  --auto-add-overlay \
+  "$OUT/res.zip"
+
+echo "== 5/6 add dex, align =="
+"$JAR" --update --file "$OUT/base.apk" -C "$OUT/dex" classes.dex
+"$BT/zipalign.exe" -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
+
+echo "== 6/6 sign =="
+if [ ! -f debug.keystore ]; then
+  "$KEYTOOL" -genkeypair -keystore debug.keystore \
+    -storepass android -keypass android -alias androiddebugkey \
+    -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=Android Debug,O=Android,C=US"
+fi
+
+export JAVA_HOME
+"$BT/apksigner.bat" sign \
+  --ks debug.keystore \
+  --ks-pass pass:android \
+  --key-pass pass:android \
+  --ks-key-alias androiddebugkey \
+  --out "$APK" \
+  "$OUT/aligned.apk"
+
+"$BT/apksigner.bat" verify --print-certs "$APK"
+echo
+echo "Built: $(pwd)/$APK  ($(du -h "$APK" | cut -f1))"

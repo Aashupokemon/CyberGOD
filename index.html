@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CyberShield — Know the scam. Beat the scam.</title>
+<meta name="description" content="A free, interactive cyber awareness guide: spot scams, check suspicious messages, learn the golden-hour steps after cyber fraud, and reach the right helpline. No login. Works offline. Available in English and Hindi." />
+<meta name="theme-color" content="#070b16" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true">
+  <span class="orb orb-1"></span>
+  <span class="orb orb-2"></span>
+  <span class="orb orb-3"></span>
+  <span class="orb orb-4"></span>
+</div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="CyberShield home">
+      <span class="brand-mark" aria-hidden="true">🛡️</span>
+      <span class="brand-text"><strong>CyberShield</strong><small data-i18n="brand.tagline">cyber awareness, made simple</small></span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="Sections">
+      <a href="#help" data-i18n="nav.help">Get help</a>
+      <a href="#library" data-i18n="nav.library">Scam library</a>
+      <a href="#quiz" data-i18n="nav.quiz">Scam quiz</a>
+      <a href="#decoder" data-i18n="nav.checker">Message checker</a>
+      <a href="#scan" data-i18n="nav.scan">Phone scan</a>
+      <a href="#toolkit" data-i18n="nav.toolkit">My toolkit</a>
+      <a href="#share" data-i18n="nav.share">Share</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language / भाषा">
+      <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+      <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिं</button>
+    </div>
+    <a class="btn btn-danger btn-sm header-call" href="tel:1930">📞 1930</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero wrap" id="home">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Free forever · No login · No tracking</span></p>
+      <h1><span data-i18n="hero.title.a">Beat the scam</span> <span class="grad" data-i18n="hero.title.b">before it beats you.</span></h1>
+      <p class="lead" data-i18n="hero.lead">
+        Scams now arrive as a friendly call, a KYC link, a job offer or a "wrong number".
+        Learn to spot them in seconds — and know exactly who to call when money is gone.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#help" data-i18n="hero.cta.help">🚨 I've been scammed — help me now</a>
+        <a class="btn btn-ghost btn-lg" href="#quiz" data-i18n="hero.cta.quiz">Test my scam radar →</a>
+      </div>
+      <ul class="trust-row">
+        <li data-i18n="hero.trust1">⚡ Works on any phone</li>
+        <li data-i18n="hero.trust2">🔒 Nothing leaves your device</li>
+        <li data-i18n="hero.trust3">🎯 Built for India's helplines</li>
+      </ul>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="bubble bubble-back">
+        <p class="bubble-from" data-i18n="hero.bubble1from">+91 90XXXX 2211</p>
+        <p data-i18n="hero.bubble1">Sir, I am calling from the bank. Your account is being misused. Just read the OTP.</p>
+      </div>
+      <div class="bubble bubble-mid">
+        <p class="bubble-from"><span data-i18n="hero.bubble2from">SBI-KYC</span> <span class="tag-mini">SMS</span></p>
+        <p><span data-i18n="hero.bubble2a">Dear customer, your KYC expires TODAY. Account will be blocked. Update: </span><span class="danger-link">sbi-kyc-verify.online</span></p>
+      </div>
+      <div class="bubble bubble-front">
+        <div class="stamp" data-i18n="hero.stamp">SCAM</div>
+        <p class="bubble-from" data-i18n="hero.bubble3from">🎉 You won ₹25,00,000!</p>
+        <p data-i18n="hero.bubble3">Pay ₹4,999 processing fee to claim your KBC lucky draw prize.</p>
+      </div>
+      <div class="float-pill pill-a" data-i18n="hero.pill.a">OTP = never share</div>
+      <div class="float-pill pill-b" data-i18n="hero.pill.b">Link looks wrong</div>
+    </div>
+  </section>
+
+  <!-- ============ GOLDEN HOUR FLOW ============ -->
+  <section class="wrap section" id="flow">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="flow.eyebrow">The process that matters most</p>
+      <h2 data-i18n="flow.title">The golden hour after a cyber fraud</h2>
+      <p class="section-sub" data-i18n="flow.sub">
+        Money stolen through UPI, cards or net banking usually moves through several accounts fast.
+        The first hour is when a freeze actually works. Here is the exact order.
+      </p>
+    </div>
+
+    <ol class="flow">
+      <li class="flow-step" style="--i:0">
+        <span class="flow-num">01</span>
+        <span class="flow-time" data-i18n="flow.s1time">0–10 min</span>
+        <h3 data-i18n="flow.s1t">Call 1930</h3>
+        <p data-i18n="flow.s1b">The national cyber-fraud helpline. Report the transaction, note your acknowledgement number.</p>
+      </li>
+      <li class="flow-step" style="--i:1">
+        <span class="flow-num">02</span>
+        <span class="flow-time" data-i18n="flow.s2time">0–10 min</span>
+        <h3 data-i18n="flow.s2t">Tell your bank</h3>
+        <p data-i18n="flow.s2b">Use the number on the back of your card or in the app. Ask to block the card / UPI and dispute the debit.</p>
+      </li>
+      <li class="flow-step" style="--i:2">
+        <span class="flow-num">03</span>
+        <span class="flow-time" data-i18n="flow.s3time">10–30 min</span>
+        <h3 data-i18n="flow.s3t">File on cybercrime.gov.in</h3>
+        <p data-i18n="flow.s3b">Choose "Report Financial Fraud". Upload screenshots, UTR and the acknowledgement from 1930.</p>
+      </li>
+      <li class="flow-step" style="--i:3">
+        <span class="flow-num">04</span>
+        <span class="flow-time" data-i18n="flow.s4time">24–72 hours</span>
+        <h3 data-i18n="flow.s4t">Follow up in writing</h3>
+        <p data-i18n="flow.s4b">Email your branch the complaint + references. If the bank does not act, escalate to the RBI Ombudsman.</p>
+      </li>
+    </ol>
+    <p class="flow-note">
+      <span aria-hidden="true">⏱️</span> <strong data-i18n="flow.noteStrong">Keep every reference number.</strong>
+      <span data-i18n="flow.noteRest">"I called" is not a record — a complaint ID is.</span>
+    </p>
+  </section>
+
+  <!-- ============ GET HELP ============ -->
+  <section class="wrap section" id="help">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="help.eyebrow">Emergency room</p>
+      <h2 data-i18n="help.title">Something happened? Start here.</h2>
+      <p class="section-sub" data-i18n="help.sub">Pick what happened. You will get the exact steps, what to keep ready, and a ready-to-send complaint draft.</p>
+    </div>
+
+    <div class="help-shell">
+      <div class="help-picker" id="helpPicker" role="tablist" data-i18n-aria="help.filtersAria" aria-label="What happened"></div>
+      <div class="help-panel card" id="helpPanel" aria-live="polite"></div>
+    </div>
+
+    <div class="hotline-strip">
+      <a class="hotline" href="tel:1930"><span>1930</span><small data-i18n="hotline.1930">Financial cyber fraud · 24×7</small></a>
+      <a class="hotline" href="tel:112"><span>112</span><small data-i18n="hotline.112">Emergency, any danger</small></a>
+      <a class="hotline" href="tel:1091"><span>1091</span><small data-i18n="hotline.1091">Women's helpline</small></a>
+      <a class="hotline" href="https://cybercrime.gov.in" target="_blank" rel="noopener"><span data-i18n="hotline.portalLabel">Portal</span><small data-i18n="hotline.portal">cybercrime.gov.in</small></a>
+    </div>
+  </section>
+
+  <!-- ============ PHONE SCAN ============ -->
+  <section class="wrap section" id="scan">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="scan.eyebrow">Before it happens</p>
+      <h2 data-i18n="scan.title">Scan my phone</h2>
+      <p class="section-sub" data-i18n="scan.sub">Fraud often starts with an app installed weeks ago. Check what is actually on your phone — hidden apps, sideloaded APKs, and permissions that hand over your SMS or screen.</p>
+    </div>
+
+    <div class="scan card">
+      <div id="scanBody" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ SCAM LIBRARY ============ -->
+  <section class="wrap section" id="library">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="library.eyebrow">Know the playbook</p>
+      <h2 data-i18n="library.title">The scam library</h2>
+      <p class="section-sub" data-i18n="library.sub">Thirteen scams that account for most losses. Tap any card to see how it works, the red flags, and what to do. Star the ones you want to remember.</p>
+    </div>
+
+    <div class="library-toolbar">
+      <label class="search">
+        <span aria-hidden="true">🔎</span>
+        <input id="librarySearch" type="search" data-i18n-ph="library.searchPh" placeholder="Search scams — UPI, KYC, job, loan…" aria-label="Search scams" />
+      </label>
+      <div class="chips" id="libraryChips" role="group" data-i18n-aria="library.filtersAria" aria-label="Filter by category"></div>
+      <button class="btn btn-ghost btn-sm saved-toggle" id="savedToggle" aria-pressed="false"><span data-i18n="library.saved">★ Saved</span> <span id="savedCount">0</span></button>
+    </div>
+
+    <div class="scam-grid" id="scamGrid"></div>
+    <p class="empty" id="libraryEmpty" data-i18n="library.empty" hidden>No scams match that search — try a different word or clear the filters.</p>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="wrap section" id="quiz">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="quiz.eyebrow">Interactive · 2 minutes</p>
+      <h2 data-i18n="quiz.title">Can you spot the scam?</h2>
+      <p class="section-sub" data-i18n="quiz.sub">Real-world messages, one decision each. Trust your gut — then read why.</p>
+    </div>
+
+    <div class="quiz card" id="quizCard">
+      <div class="quiz-top">
+        <div class="quiz-progress"><span id="quizBar"></span></div>
+        <div class="quiz-meta">
+          <span id="quizStep">Question 1 of 10</span>
+          <span class="quiz-score">🔥 <span data-i18n="quiz.streak">Streak</span> <b id="quizStreak">0</b> · ✅ <b id="quizScore">0</b></span>
+        </div>
+      </div>
+      <div id="quizBody"></div>
+    </div>
+  </section>
+
+  <!-- ============ DECODER ============ -->
+  <section class="wrap section" id="decoder">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="decoder.eyebrow">Paste it, check it</p>
+      <h2 data-i18n="decoder.title">Suspicious message checker</h2>
+      <p class="section-sub" data-i18n="decoder.sub">Got an SMS, WhatsApp or email that feels off? Paste it here. The checker highlights classic scam patterns — everything runs in your browser.</p>
+    </div>
+
+    <div class="decoder card">
+      <label class="field-label" for="decodeInput" data-i18n="decoder.label">Paste the message (or type the gist of the call)</label>
+      <textarea id="decodeInput" rows="5" data-i18n-ph="decoder.ph" placeholder="Example: Dear customer, your electricity will be disconnected tonight. Call 98XXXXXX21 immediately to update your bill…"></textarea>
+      <div class="decoder-actions">
+        <button class="btn btn-primary" id="decodeBtn" data-i18n="decoder.scan">Scan for red flags</button>
+        <button class="btn btn-ghost btn-sm" id="decodeClear" data-i18n="decoder.clear">Clear</button>
+        <div class="sample-row" id="decodeSamples"></div>
+      </div>
+      <div class="decode-result" id="decodeResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ TOOLKIT ============ -->
+  <section class="wrap section" id="toolkit">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="toolkit.eyebrow">Yours to keep</p>
+      <h2 data-i18n="toolkit.title">My safety toolkit</h2>
+      <p class="section-sub" data-i18n="toolkit.sub">Tick the habits you already have. Progress is saved on this device — no account needed. Download the plan and stick it on the fridge.</p>
+    </div>
+
+    <div class="toolkit card">
+      <div class="toolkit-head">
+        <div class="ring" id="toolkitRing" style="--p:0">
+          <span id="toolkitPct">0%</span>
+        </div>
+        <div>
+          <h3 id="toolkitStatus">Let's build your shield</h3>
+          <p class="muted" id="toolkitSub">0 of 12 habits in place.</p>
+        </div>
+        <div class="toolkit-buttons">
+          <button class="btn btn-primary btn-sm" id="downloadPlan" data-i18n="toolkit.download">⬇️ Download plan</button>
+          <button class="btn btn-ghost btn-sm" id="resetPlan" data-i18n="toolkit.reset">Reset</button>
+        </div>
+      </div>
+      <ul class="checklist" id="checklist"></ul>
+    </div>
+
+    <div class="quick-notes">
+      <div class="note-card">
+        <h4 data-i18n="toolkit.note1t">Save these numbers right now</h4>
+        <p data-i18n="toolkit.note1b">1930 · your bank's number from the card · 112 · a trusted family member.</p>
+      </div>
+      <div class="note-card">
+        <h4 data-i18n="toolkit.note2t">Three lines scammers hate</h4>
+        <p data-i18n="toolkit.note2b">"I will call the bank myself." · "I never share OTP." · "Send it in writing."</p>
+      </div>
+      <div class="note-card">
+        <h4 data-i18n="toolkit.note3t">Pause rule</h4>
+        <p data-i18n="toolkit.note3b">Any message that needs money or secrecy within minutes is a scam. Always sleep on it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SHARE ============ -->
+  <section class="wrap section" id="share">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="share.eyebrow">Pass it on</p>
+      <h2 data-i18n="share.title">Make an awareness card</h2>
+      <p class="section-sub" data-i18n="share.sub">Awareness spreads person to person. Pick a tip, download the card as an image, and send it to the group chat where your family lives.</p>
+    </div>
+
+    <div class="share-grid">
+      <div class="share-controls card">
+        <p class="field-label" data-i18n="share.choose">Choose a message</p>
+        <div class="chips chips-vertical" id="shareTips" role="group" aria-label="Awareness tips"></div>
+        <div class="share-actions">
+          <button class="btn btn-primary" id="downloadCard" data-i18n="share.download">⬇️ Download card</button>
+          <button class="btn btn-ghost" id="shareCard" data-i18n="share.share">📤 Share</button>
+          <button class="btn btn-ghost" id="copyTip" data-i18n="share.copy">📋 Copy text</button>
+        </div>
+        <p class="muted small" data-i18n="share.note">Cards are generated locally — nothing is uploaded.</p>
+      </div>
+      <div class="share-preview">
+        <canvas id="shareCanvas" width="1080" height="1350" aria-label="Awareness card preview"></canvas>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">🛡️</span><span class="brand-text"><strong>CyberShield</strong><small>Know the scam. Beat the scam.</small></span></a>
+      <p class="muted small footer-note" data-i18n="footer.note">
+        An independent awareness project. Not an official government site. Helpline numbers and portal
+        links are provided as-is — verify current details on cybercrime.gov.in before relying on them.
+      </p>
+    </div>
+    <div class="footer-links">
+      <h5 data-i18n="footer.h1">If money is gone</h5>
+      <a href="tel:1930" data-i18n="footer.l1">Call 1930</a>
+      <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" data-i18n="footer.l2">cybercrime.gov.in</a>
+      <a href="https://sancharsaathi.gov.in" target="_blank" rel="noopener" data-i18n="footer.l3">Sanchar Saathi (SIM &amp; phone theft)</a>
+      <a href="tel:112" data-i18n="footer.l4">Emergency 112</a>
+    </div>
+    <div class="footer-links">
+      <h5 data-i18n="footer.h2">Learn more</h5>
+      <a href="#library" data-i18n="footer.b1">Scam library</a>
+      <a href="#decoder" data-i18n="footer.b2">Message checker</a>
+      <a href="#toolkit" data-i18n="footer.b3">Safety checklist</a>
+      <a href="#share" data-i18n="footer.b4">Share a card</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span data-i18n="footer.bottom1">No cookies. No analytics. No accounts. Your progress lives in this browser only.</span>
+    <span data-i18n="footer.bottom2">Made for everyone who has ever answered a "wrong number".</span>
+  </div>
+</footer>
+
+<dialog class="scam-dialog" id="scamDialog">
+  <button class="dialog-close" id="dialogClose" data-i18n-aria="dialog.close" aria-label="Close">✕</button>
+  <div id="dialogBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

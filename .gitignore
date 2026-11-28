@@ -1,0 +1,4 @@
+.freebuff/
+android/build/
+android/debug.keystore
+android/*.idsig

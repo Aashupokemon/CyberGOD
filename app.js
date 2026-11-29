@@ -37,19 +37,24 @@
   }
 
   function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
-    }
-    return new Promise((resolve, reject) => {
+    const legacyCopy = () => new Promise((resolve, reject) => {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand("copy"); resolve(); } catch (e) { reject(e); }
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
       document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error("copy blocked"));
     });
+
+    if (navigator.clipboard && window.isSecureContext) {
+      // Clipboard API needs a user gesture; fall back when a browser refuses it.
+      return navigator.clipboard.writeText(text).catch(legacyCopy);
+    }
+    return legacyCopy();
   }
 
   /**
@@ -793,6 +798,194 @@
 
     buildList();
     update(false);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* GOLDEN HOUR — act-now clock                                       */
+  /* ---------------------------------------------------------------- */
+  function initGoldenHour() {
+    const root = $("#goldenHour");
+    if (!root) return;
+    const body = $("#ghBody");
+    const WINDOW_MS = 60 * 60 * 1000;
+
+    const STEPS = [
+      { id: "call", key: "gh.s1", action: "tel:1930", actionLabel: "gh.call1930" },
+      { id: "bank", key: "gh.s2" },
+      { id: "portal", key: "gh.s3", action: "https://cybercrime.gov.in", actionLabel: "gh.openPortal", external: true },
+      { id: "letter", key: "gh.s4" }
+    ];
+
+    let state = store.get("cs_gh", null);
+    if (!state || !state.start || typeof state.start !== "number") state = null;
+    if (state && !state.steps) state.steps = {};
+    let timer = null;
+    let armedUntil = 0;
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const mmss = (ms) => {
+      const total = Math.max(0, Math.round(ms / 1000));
+      return pad(Math.floor(total / 60)) + ":" + pad(total % 60);
+    };
+    const locale = () => (lang === "hi" ? "hi-IN" : "en-IN");
+    /* 24-hour, tabular timestamps: an evidence record should not need an AM/PM guess. */
+    const clock = (ts) => new Date(ts).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+    const dateStr = (ts) => new Date(ts).toLocaleDateString(locale(), { day: "2-digit", month: "short", year: "numeric" });
+    const fullTime = (ts) => `${dateStr(ts)}, ${clock(ts)}`;
+    const since = (ts) => "+" + mmss(ts - state.start);
+
+    function persist() { store.set("cs_gh", state); }
+
+    function recordText() {
+      const lines = [T("gh.recordTitle"), "=".repeat(46), T("gh.recordStart", { time: fullTime(state.start) }), ""];
+      STEPS.forEach((s, i) => {
+        const ts = state.steps[s.id];
+        lines.push(`${i + 1}. ${T(s.key)} — ${ts ? fullTime(ts) + " (" + since(ts) + ")" : T("gh.notDone")}`);
+      });
+      lines.push("");
+      lines.push(T("gh.recordNotes") + ": " + (state.notes ? state.notes : "—"));
+      lines.push(T("gh.recordElapsed", { elapsed: mmss(Date.now() - state.start) }));
+      lines.push(T("gh.recordFooter"));
+      return lines.join("\n");
+    }
+
+    function tick() {
+      if (!state) return;
+      const clockEl = $("#ghClock");
+      if (!clockEl) return;
+      const spent = Date.now() - state.start;
+      const left = Math.max(0, WINDOW_MS - spent);
+      clockEl.textContent = mmss(left);
+      clockEl.classList.toggle("urgent", left <= 10 * 60 * 1000);
+      const elapsedEl = $("#ghElapsed");
+      if (elapsedEl) elapsedEl.textContent = T("gh.elapsed") + " " + mmss(spent);
+      const fill = $("#ghFill");
+      if (fill) fill.style.width = Math.min(100, (spent / WINDOW_MS) * 100) + "%";
+      const notice = $("#ghNotice");
+      if (notice && left === 0 && notice.dataset.closed !== "1") {
+        notice.dataset.closed = "1";
+        notice.textContent = T("gh.closed");
+        notice.hidden = false;
+      }
+    }
+
+    function startTicker() {
+      clearInterval(timer);
+      timer = setInterval(tick, 1000);
+    }
+
+    function paint() {
+      if (!state) {
+        body.innerHTML = `
+          <div class="gh-idle">
+            <button type="button" class="btn btn-danger btn-lg" data-gh-start>${esc(T("gh.start"))}</button>
+            <p class="muted small">${esc(T("gh.startNote"))}</p>
+          </div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="gh-live">
+          <div class="gh-top">
+            <div>
+              <span class="gh-label">${esc(T("gh.remaining"))}</span>
+              <span class="gh-clock" id="ghClock" role="timer" aria-live="off">--:--</span>
+              <span class="gh-elapsed" id="ghElapsed"></span>
+            </div>
+            <div class="gh-bar" aria-hidden="true"><span id="ghFill"></span></div>
+            <p class="gh-started">${esc(T("gh.recordStart", { time: fullTime(state.start) }))}</p>
+          </div>
+          <ol class="gh-steps">
+            ${STEPS.map((s, i) => {
+              const ts = state.steps[s.id];
+              return `<li class="gh-step${ts ? " done" : ""}">
+                <span class="gh-num" aria-hidden="true">${ts ? "✓" : i + 1}</span>
+                <div class="gh-step-main">
+                  <h4>${esc(T(s.key))}</h4>
+                  <p>${esc(T(s.key + "d"))}</p>
+                  ${ts ? `<p class="gh-stamp">${esc(T("gh.stepDone", { time: clock(ts), elapsed: since(ts) }))}</p>` : ""}
+                </div>
+                <div class="gh-actions">
+                  ${s.action ? `<a class="btn btn-ghost btn-sm" href="${s.action}"${s.external ? ' target="_blank" rel="noopener"' : ""}>${esc(T(s.actionLabel))}</a>` : ""}
+                  <button type="button" class="btn btn-sm ${ts ? "btn-ghost" : "btn-primary"}" data-gh-mark="${s.id}" ${ts ? "disabled" : ""}>${esc(ts ? T("gh.done") : T("gh.mark"))}</button>
+                </div>
+              </li>`;
+            }).join("")}
+          </ol>
+          <p class="gh-closed" id="ghNotice" hidden></p>
+          <label class="field-label" for="ghNotes">${esc(T("gh.notes"))}</label>
+          <input class="pw-input" id="ghNotes" type="text" autocomplete="off" value="${esc(state.notes || "")}" placeholder="${esc(T("gh.notesPh"))}" />
+          <div class="gh-foot">
+            <button type="button" class="btn btn-ghost btn-sm" data-gh-copy>${esc(T("gh.copy"))}</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-gh-download>${esc(T("gh.download"))}</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-gh-restart>${esc(T("gh.restart"))}</button>
+          </div>
+        </div>`;
+      tick();
+      startTicker();
+    }
+
+    body.addEventListener("click", (e) => {
+      const startBtn = e.target.closest("[data-gh-start]");
+      if (startBtn) {
+        state = { start: Date.now(), steps: {}, notes: "" };
+        persist();
+        paint();
+        toast(T("gh.started"));
+        return;
+      }
+      const mark = e.target.closest("[data-gh-mark]");
+      if (mark && state) {
+        const id = mark.dataset.ghMark;
+        if (!state.steps[id]) {
+          state.steps[id] = Date.now();
+          persist();
+          paint();
+          toast(T("gh.recorded"));
+        }
+        return;
+      }
+      if (e.target.closest("[data-gh-copy]")) {
+        copyText(recordText()).then(() => toast(T("gh.copyToast"))).catch(() => toast(T("toast.copyFail")));
+        return;
+      }
+      if (e.target.closest("[data-gh-download]")) {
+        download("cybershield-golden-hour.txt", recordText()).then((ok) => toast(ok ? T("gh.exported") : T("toast.saveFail")));
+        return;
+      }
+      const restart = e.target.closest("[data-gh-restart]");
+      if (restart) {
+        const now = Date.now();
+        if (now > armedUntil) {
+          armedUntil = now + 4000;
+          restart.textContent = T("gh.restartConfirm");
+          restart.classList.add("armed");
+          setTimeout(() => {
+            if (Date.now() >= armedUntil) {
+              restart.textContent = T("gh.restart");
+              restart.classList.remove("armed");
+            }
+          }, 4100);
+        } else {
+          armedUntil = 0;
+          state = null;
+          store.set("cs_gh", null);
+          clearInterval(timer);
+          paint();
+          toast(T("gh.restartToast"));
+        }
+      }
+    });
+
+    body.addEventListener("input", (e) => {
+      if (e.target.id === "ghNotes" && state) {
+        state.notes = e.target.value;
+        persist();
+      }
+    });
+
+    redraws.push(paint);
+    paint();
+    if (state) startTicker();
   }
 
   /* ---------------------------------------------------------------- */
@@ -1593,6 +1786,7 @@
     initNav();
     initReveal();
     initHelp();
+    initGoldenHour();
     initScan();
     initLibrary();
     initQuiz();

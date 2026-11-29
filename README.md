@@ -34,6 +34,10 @@ Two ways to use it:
 
 ## What is actually shipped
 
+### ⏱️ Act-now clock
+
+Start a 60-minute countdown and mark each step as you actually do it — call 1930, tell the bank, file on the portal, send the written complaint. Every mark gets a local 24-hour timestamp and its offset from the start, the clock survives a reload, and the whole record can be copied or downloaded as a text file to paste into a complaint or email. Steps taken after the hour still record, with their real elapsed time.
+
 ### 🚨 Emergency help flows
 Eight "what happened?" scenarios — money debited, OTP shared, KYC/account blocked, job or task scam, investment scam, loan-app blackmail, sextortion, account hacked. Each gives the order to act in, what to keep ready as evidence, and a **ready-to-send complaint draft** you can copy or download.
 
@@ -101,11 +105,11 @@ Pre-filled GitHub issue links for reporting a scam pattern or correcting content
 
 | | |
 |---|---|
-| Package | `com.cybershield.app` · version 1.2 (versionCode 3) |
-| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (160 KB) |
+| Package | `com.cybershield.app` · version 1.3 (versionCode 4) |
+| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (164 KB) |
 | Requires | Android 7.0+ (API 24), targetSdk 35 |
 | Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
-| SHA-256 | `ef02511e32d78247fdb181348e3c58f563f2452568127e7751c2fe30a694e3af` |
+| SHA-256 | `08c33f00a5d91882ada82b035d241bf25d3233a42b672f5706db593728ba68ef` |
 
 **Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
 
@@ -123,7 +127,7 @@ Because the APK bundles the site assets, rebuilding it is how a site change reac
 bun tests/check.mjs
 ```
 
-28 dependency-free checks: English/Hindi key parity (467 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, and the presence of each phase's UI.
+32 dependency-free checks: English/Hindi key parity (467 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, and the presence of each phase's UI and the golden-hour clock.
 
 ## Run it locally
 

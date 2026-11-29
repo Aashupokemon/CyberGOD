@@ -141,6 +141,17 @@ ok("phase 4: dashboard present", html.includes('id="dashBoard"'));
 ok("phase 4: assistant present", html.includes('id="aiForm"'));
 ok("phase 4: community block present", html.includes('id="comReport"'));
 
+/* ---- 10. golden hour act-now mode ---- */
+ok("golden hour: clock UI present", html.includes('id="goldenHour"') && html.includes('id="ghBody"'));
+const ghKeys = ["gh.title", "gh.sub", "gh.start", "gh.startNote", "gh.remaining", "gh.elapsed",
+  "gh.closed", "gh.s1", "gh.s1d", "gh.s2", "gh.s2d", "gh.s3", "gh.s3d", "gh.s4", "gh.s4d",
+  "gh.mark", "gh.done", "gh.stepDone", "gh.notes", "gh.copy", "gh.download", "gh.restart",
+  "gh.recordTitle", "gh.recordStart", "gh.recordNotes", "gh.recordElapsed", "gh.recordFooter"];
+const missingGh = ghKeys.filter((k) => en[k] === undefined || hi[k] === undefined);
+ok("golden hour: every string is bilingual", missingGh.length === 0, missingGh.join(", "));
+ok("golden hour: four timestamped steps", (read("app.js").match(/id: "(call|bank|portal|letter)"/g) || []).length === 4);
+ok("golden hour: record is exportable", read("app.js").includes("cybershield-golden-hour.txt"));
+
 /* ---- report ---- */
 const total = checked.length + failures.length;
 if (failures.length) {

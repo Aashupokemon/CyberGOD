@@ -26,8 +26,13 @@ no cookie, no server, and no analytics.
 | `cs_quiz_best` | best quiz score |
 | `cs_paths` | ids of completed learning steps |
 | `cs_last_scan`, `cs_scans` | timestamp and count of phone scans (Android only) |
+| `cs_gh` | golden-hour clock start, per-step timestamps and any reference numbers typed |
 
 No personal data is collected. Clearing site data removes all of it.
+
+The golden-hour record is deliberately local: timestamps come from the device clock, so they
+are only as reliable as that clock, and nothing is signed or uploaded. It is evidence of
+*sequence and promptness*, not a certified record.
 
 ## Browser hardening
 

@@ -77,11 +77,11 @@ A browser cannot enumerate installed apps, so on the website the scan section ex
 
 | | |
 |---|---|
-| Package | `com.cybershield.app` · version 1.0 |
-| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (128 KB) |
+| Package | `com.cybershield.app` · version 1.1 (versionCode 2) |
+| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (132 KB) |
 | Requires | Android 7.0+ (API 24), targetSdk 35 |
 | Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
-| SHA-256 | `c2f45f940d63b1eee677c1feb1a5490d0ef742657097e1be95113e6643ff0e2b` |
+| SHA-256 | `4f869de7944424b5b79bd1f580b26f762ecae9bc4f7c5d6daf82446a41e26e7d` |
 
 **Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
 
@@ -113,7 +113,30 @@ Requires a JDK and Android SDK build-tools 35 + platform 35 (paths are at the to
 
 Assets must stay **flat** under `assets/`. A `res/` folder or nested paths break the `file:///android_asset/` load on Windows-built APKs.
 
-The signing keystore is not committed. Rebuilding on another machine creates a new signing identity, so Android treats it as a different app — uninstall the old build before installing the new one.
+### Version
+
+`android/version.properties` is the only place a version is written:
+
+```properties
+versionCode=2
+versionName=1.1
+```
+
+`build.sh` validates that `versionCode` is a positive integer, passes both values to `aapt2`, and prints them alongside the APK's SHA-256. `AndroidManifest.xml` deliberately carries no version attributes, so the two can never drift apart.
+
+**Bump `versionCode` for every build you hand to anyone.** Android rejects an update whose versionCode is not higher than the installed one (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). `versionName` is cosmetic — rebuilds can share one.
+
+### Signing
+
+The APK is signed with a debug key. `build.sh` creates `android/debug.keystore` when it is missing, using fixed parameters (alias `androiddebugkey`, password `android`, 10,000-day validity, `CN=Android Debug`), so a fresh clone builds with no secrets at all.
+
+The keystore is **not** committed, on purpose: publishing it would let anyone sign an update that Android accepts as yours. A regenerated key is also a new signing identity — Android matches package name + certificate — so an APK built on a different machine will not install over one built here. Back up `android/debug.keystore` if you distribute builds, and pass your own key when you need a real release:
+
+```bash
+KEYSTORE=/secure/release.keystore KS_ALIAS=cybershield KS_PASS='…' bash android/build.sh
+```
+
+Fingerprints, regeneration steps and the update rules are in [`android/SIGNING.md`](android/SIGNING.md).
 
 ---
 
@@ -127,6 +150,7 @@ i18n.js         Hindi overlay keyed by the same ids + UI string dictionary
 app.js          rendering, storage, quiz logic, canvas cards, message checker, scan UI
 serve.ts        40-line Bun static server for local use
 android/        manifest, MainActivity, Scanner, ScannerBridge, icon, build script, APK
+                version.properties (single version source), SIGNING.md
 ```
 
 **Translations are a merge layer, not a rewrite.** English lives in `data.js`; `i18n.js` overlays Hindi by id and supplies UI strings. A missing key silently falls back to English, so a partial translation never breaks a screen. The language switch persists in `localStorage` and re-renders in place, keeping quiz, checklist and bookmark state.

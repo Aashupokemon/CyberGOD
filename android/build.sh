@@ -24,6 +24,23 @@ ANDROID_JAR="$PLATFORM/android.jar"
 OUT=build
 APK="CyberShield.apk"
 
+# --- version (single source of truth) --------------------------------------
+VERSION_FILE="${VERSION_FILE:-version.properties}"
+[ -f "$VERSION_FILE" ] || { echo "Missing $VERSION_FILE (versionCode/versionName)" >&2; exit 1; }
+VERSION_CODE=$(sed -n 's/^versionCode=//p' "$VERSION_FILE" | tr -d '\r[:space:]')
+VERSION_NAME=$(sed -n 's/^versionName=//p' "$VERSION_FILE" | tr -d '\r[:space:]')
+case "$VERSION_CODE" in
+  ''|*[!0-9]*) echo "versionCode in $VERSION_FILE must be a positive integer, got: '$VERSION_CODE'" >&2; exit 1 ;;
+esac
+[ -n "$VERSION_NAME" ] || { echo "versionName missing in $VERSION_FILE" >&2; exit 1; }
+
+# --- signing (keystore is never committed; see SIGNING.md) -----------------
+KEYSTORE="${KEYSTORE:-debug.keystore}"
+KS_ALIAS="${KS_ALIAS:-androiddebugkey}"
+KS_PASS="${KS_PASS:-android}"
+
+echo "CyberShield $VERSION_NAME (versionCode $VERSION_CODE)"
+
 for tool in "$JAVAC" "$ANDROID_JAR" "$BT/aapt2.exe" "$BT/d8.bat" "$BT/zipalign.exe" "$BT/apksigner.bat"; do
   [ -e "$tool" ] || { echo "Missing build tool: $tool" >&2; exit 1; }
 done
@@ -57,8 +74,8 @@ echo "== 4/6 link resources =="
   -A "$OUT/assets" \
   --min-sdk-version 24 \
   --target-sdk-version 35 \
-  --version-code 1 \
-  --version-name 1.0 \
+  --version-code "$VERSION_CODE" \
+  --version-name "$VERSION_NAME" \
   --auto-add-overlay \
   "$OUT/res.zip"
 
@@ -67,22 +84,26 @@ echo "== 5/6 add dex, align =="
 "$BT/zipalign.exe" -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
 
 echo "== 6/6 sign =="
-if [ ! -f debug.keystore ]; then
-  "$KEYTOOL" -genkeypair -keystore debug.keystore \
-    -storepass android -keypass android -alias androiddebugkey \
+if [ ! -f "$KEYSTORE" ]; then
+  echo "   no keystore at $KEYSTORE — generating a fresh debug key (see SIGNING.md)"
+  "$KEYTOOL" -genkeypair -keystore "$KEYSTORE" \
+    -storepass "$KS_PASS" -keypass "$KS_PASS" -alias "$KS_ALIAS" \
     -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Android Debug,O=Android,C=US"
+  echo "   NOTE: a new key means this build cannot update an app signed with an older key."
 fi
 
 export JAVA_HOME
 "$BT/apksigner.bat" sign \
-  --ks debug.keystore \
-  --ks-pass pass:android \
-  --key-pass pass:android \
-  --ks-key-alias androiddebugkey \
+  --ks "$KEYSTORE" \
+  --ks-pass pass:"$KS_PASS" \
+  --key-pass pass:"$KS_PASS" \
+  --ks-key-alias "$KS_ALIAS" \
   --out "$APK" \
   "$OUT/aligned.apk"
 
 "$BT/apksigner.bat" verify --print-certs "$APK"
+"$BT/aapt2.exe" dump badging "$APK" | sed -n '1p'
 echo
-echo "Built: $(pwd)/$APK  ($(du -h "$APK" | cut -f1))"
+echo "Built: $(pwd)/$APK  ($(du -h "$APK" | cut -f1))  v$VERSION_NAME / code $VERSION_CODE"
+echo "SHA-256: $(sha256sum "$APK" | cut -d' ' -f1)"

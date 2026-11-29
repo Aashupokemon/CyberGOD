@@ -1,519 +1,161 @@
 <div align="center">
 
-# 🛡️ CYBERGOD
+# 🛡️ CyberGOD
 
-### Your Digital Safety. Your Awareness. Your Defense.
+### Know the scam. Beat the scam.
 
-<img src="https://img.shields.io/badge/PROJECT-COMING%20SOON-00ffaa?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/CYBERSECURITY-AWARENESS-0f172a?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-1d4ed8?style=for-the-badge"/>
+<a href="https://aashupokemon.github.io/CyberGOD/"><img src="https://img.shields.io/badge/LIVE-SITE-00ffaa?style=for-the-badge" alt="Live site"/></a>
+<img src="https://img.shields.io/badge/LANGUAGES-ENGLISH%20%2B%20हिंदी-1d4ed8?style=for-the-badge" alt="English and Hindi"/>
+<img src="https://img.shields.io/badge/ANDROID-APK%20·%207.0%2B-3ddc84?style=for-the-badge" alt="Android APK"/>
+<img src="https://img.shields.io/badge/TRACKING-NONE-0f172a?style=for-the-badge" alt="No tracking"/>
 
-<br><br>
+**A free cyber-awareness site and Android app for spotting scams — and knowing exactly what to do in the first hour after money is stolen.**
 
-> **Learn about cyber crimes. Understand the risks. Know what to do. Stay protected. 🔐**
+### 👉 [aashupokemon.github.io/CyberGOD](https://aashupokemon.github.io/CyberGOD/)
 
 </div>
 
 ---
 
-# 🚨 CyberGod — Coming Soon
+## What this is
 
-**CyberGod** is an upcoming cybersecurity awareness and education platform designed to help people understand the growing world of **cyber crimes, online threats, digital fraud, privacy risks, and safe internet practices.**
+CyberGOD is a working, no-login awareness tool built around Indian fraud patterns: UPI collect requests, fake KYC links, "digital arrest" calls, task-based job scams, loan-app extortion, sextortion, phishing and SIM swaps.
 
-Cybercrime is no longer something that only happens to "tech people."
+Everything runs in the browser or on the phone. There is no account, no backend, no cookie and no analytics. Progress lives in `localStorage` and nowhere else.
 
-From phishing emails and fake websites to UPI scams, identity theft, social engineering, account takeovers, ransomware, malicious applications, and online fraud — **anyone can become a target.**
+Two ways to use it:
 
-CyberGod aims to make cybersecurity **simple, practical, understandable, and accessible to everyone.**
+| | |
+|---|---|
+| **Website** | [aashupokemon.github.io/CyberGOD](https://aashupokemon.github.io/CyberGOD/) — any browser, English or हिंदी |
+| **Android app** | [`android/CyberShield.apk`](android/CyberShield.apk) — the same guide offline, plus the on-device phone scan |
 
 ---
 
-# 🎯 Our Mission
+## What is actually shipped
 
-### 🛡️ Make Cybersecurity Understandable.
+### 🚨 Emergency help flows
+Eight "what happened?" scenarios — money debited, OTP shared, KYC/account blocked, job or task scam, investment scam, loan-app blackmail, sextortion, account hacked. Each gives the order to act in, what to keep ready as evidence, and a **ready-to-send complaint draft** you can copy or download.
 
-CyberGod will transform complicated cybersecurity concepts into **easy-to-understand guides, examples, checklists, and practical steps.**
+### ⏱️ The golden hour
+The 0–10 min / 10–30 min / 24–72 hour sequence after a fraud: call **1930**, tell the bank to freeze, file on **cybercrime.gov.in**, then follow up in writing. Helpline strip with 1930, 112, 1091 and the portal.
 
-Our goal is simple:
+### 📚 Scam library
+13 scams, each with how the play goes, the red flags, and what to do. Search, filter, and star the ones you want to remember. The list is deliberately the scams that cause most reported losses, not an exhaustive encyclopedia.
 
-```text
-UNDERSTAND
-     ↓
-IDENTIFY
-     ↓
-PREVENT
-     ↓
-RESPOND
-     ↓
-RECOVER
-     ↓
-STAY SAFE 🛡️
+### 🎯 Scam quiz
+10 real-world messages — an SMS, a WhatsApp forward, a voice note — one decision each, with the reason explained and a "tell" to remember. Streak, score and a shareable rank at the end.
+
+### 🔎 Message checker
+Paste a suspicious SMS, WhatsApp message or email and it highlights 14 classes of red flags (urgency, OTP requests, lookalike domains, UPI collect language, remote-access apps, and more) with a risk dial. Runs entirely in the browser.
+
+### ✅ Safety toolkit
+A 12-habit checklist with saved progress and a downloadable plan, plus three rules worth keeping on the fridge.
+
+### 🖼️ Awareness cards
+Six tips rendered to a 1080×1350 PNG on a canvas — download and send to the family group chat where scams actually spread.
+
+### 📱 Phone scan (Android app only)
+The app enumerates installed packages and flags the conditions fraud depends on:
+
+- **Hidden apps** — launcher icon disabled, or no launcher icon at all
+- **Sideloaded apps** — installed outside a known store, when paired with other risk signals
+- **Bank/wallet impersonation** — a familiar app name with an unofficial installer
+- **Special access** — accessibility services, device admin, notification listeners
+- **Dangerous permissions** — SMS read/receive/send, contacts, draw-over-other-apps, install-packages
+- Debuggable builds, which are unusual on a real phone
+
+Each finding links to **Uninstall**, **App info** and the relevant settings screen. Results are scored 0–100, ranked, and shown in English or Hindi.
+
+> **This is a visibility and permission audit, not an antivirus.** It cannot read other apps' code or data, cannot see malware that hides from the package list, and does not scan files or links. False positives are normal — keyboard plugins and watch companions legitimately have no launcher icon.
+
+A browser cannot enumerate installed apps, so on the website the scan section explains the limits and gives a five-step manual audit instead.
+
+---
+
+## The Android app
+
+| | |
+|---|---|
+| Package | `com.cybershield.app` · version 1.0 |
+| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (128 KB) |
+| Requires | Android 7.0+ (API 24), targetSdk 35 |
+| Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
+| SHA-256 | `c2f45f940d63b1eee677c1feb1a5490d0ef742657097e1be95113e6643ff0e2b` |
+
+**Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
+
+The app is a WebView shell that bundles the whole site into `assets/` and loads it from `file:///android_asset/index.html`, so it works with no network at all. File saves (awareness card, safety plan) go through MediaStore into **Downloads** on Android 10+.
+
+Because the APK bundles the site assets, rebuilding it is how a site change reaches the app.
+
+`QUERY_ALL_PACKAGES` is a restricted permission for Play distribution; this build is for direct sideloading or a store that permits it.
+
+---
+
+## Run it locally
+
+```bash
+bun serve.ts            # http://127.0.0.1:4321
 ```
 
----
+No build step, no dependencies, no framework. The site is five files served statically: `index.html`, `styles.css`, `data.js`, `i18n.js`, `app.js`.
 
-# 🌐 What is CyberGod?
+> If `PORT` is set in your environment it wins — use `PORT=4321 bun serve.ts`.
 
-CyberGod will be a centralized knowledge hub for people who want to understand:
+## Build the APK
 
-* 🕵️ Common cyber crimes
-* 🎣 Phishing & online scams
-* 💳 Financial & payment fraud
-* 📱 Mobile & social media threats
-* 🔐 Password & account security
-* 🪪 Identity theft
-* 🧠 Social engineering
-* 🦠 Malware & ransomware
-* 🌐 Fake websites & malicious links
-* 📧 Email scams
-* 📲 UPI & digital payment fraud
-* 💻 Data breaches
-* 🔓 Account takeovers
-* 👤 Online impersonation
-* 🚨 Cyber harassment & abuse
-* 🏢 Corporate & workplace cyber threats
-* ☁️ Cloud & data security
-* 🤖 AI-related cyber threats
-
-And much more.
-
----
-
-# 🔥 What You'll Find
-
-## 📚 01 — Cyber Crime Encyclopedia
-
-Learn about different types of cyber crimes in simple language.
-
-Each topic will explain:
-
-```text
-What is it?
-     ↓
-How does it work?
-     ↓
-How do criminals approach victims?
-     ↓
-Warning signs 🚨
-     ↓
-How to prevent it 🛡️
-     ↓
-What to do if it happens
-     ↓
-Where to report it
+```bash
+bash android/build.sh
 ```
 
----
+Requires a JDK and Android SDK build-tools 35 + platform 35 (paths are at the top of the script; `JAVA_HOME` is exported there because `d8` and `apksigner` need it). The pipeline is deliberately Gradle-free: `javac` → `d8` → `aapt2` → `jar` → `zipalign` → `apksigner`, output at `android/CyberShield.apk`.
 
-## 🎣 02 — Phishing & Scam Awareness
+Assets must stay **flat** under `assets/`. A `res/` folder or nested paths break the `file:///android_asset/` load on Windows-built APKs.
 
-Learn how to recognize suspicious:
-
-* Emails
-* SMS messages
-* WhatsApp messages
-* Phone calls
-* Websites
-* QR codes
-* Payment requests
-* Social media messages
-* Job offers
-* Investment schemes
-
-### 🚨 Remember:
-
-> **STOP → THINK → VERIFY → ACT**
-
-Never rush into clicking a link, sharing an OTP, transferring money, or providing sensitive information.
+The signing keystore is not committed. Rebuilding on another machine creates a new signing identity, so Android treats it as a different app — uninstall the old build before installing the new one.
 
 ---
 
-# 💳 03 — Digital & Financial Fraud
-
-CyberGod will cover common digital fraud scenarios such as:
-
-* UPI fraud
-* Fake payment requests
-* QR-code scams
-* Banking scams
-* Credit/debit card fraud
-* Fake customer-care numbers
-* Investment scams
-* Loan scams
-* Job scams
-* Shopping scams
-* Refund scams
-* SIM-related fraud
-
-You'll learn **how these scams work and how to recognize the warning signs before becoming a victim.**
-
----
-
-# 📱 04 — Social Media Security
-
-Your social media account can contain a lot of valuable information.
-
-CyberGod will cover:
-
-* Account takeover
-* Fake profiles
-* Impersonation
-* Social engineering
-* Privacy settings
-* Suspicious DMs
-* Malicious links
-* Fake giveaways
-* Romance scams
-* Password security
-* Two-factor authentication
-
----
-
-# 🔐 05 — Personal Cybersecurity
-
-Build better digital habits.
-
-### Learn how to:
-
-✅ Create stronger passwords
-✅ Use password managers
-✅ Enable MFA/2FA
-✅ Secure your email
-✅ Protect your smartphone
-✅ Update software
-✅ Identify suspicious applications
-✅ Secure Wi-Fi
-✅ Protect personal information
-✅ Safely use public networks
-
----
-
-# 🚨 06 — "I've Been Scammed. What Now?"
-
-One of the most important sections of CyberGod.
-
-Instead of simply saying:
-
-> "You should have been careful."
-
-CyberGod will focus on:
-
-### **WHAT SHOULD YOU DO NOW?**
-
-A typical response flow will look like:
+## How it is put together
 
 ```text
-🚨 INCIDENT
-     ↓
-🛑 STOP FURTHER LOSS
-     ↓
-🔐 SECURE YOUR ACCOUNTS
-     ↓
-🏦 CONTACT YOUR BANK / SERVICE PROVIDER
-     ↓
-📸 PRESERVE EVIDENCE
-     ↓
-📢 REPORT THE INCIDENT
-     ↓
-🔎 MONITOR YOUR ACCOUNTS
-     ↓
-🛡️ STRENGTHEN SECURITY
+index.html      sections, nav, dialog, footer
+styles.css      design tokens, layout, Hindi typography, animations
+data.js         all English content: scenarios, scams, quiz, rules, checklist, tips
+i18n.js         Hindi overlay keyed by the same ids + UI string dictionary
+app.js          rendering, storage, quiz logic, canvas cards, message checker, scan UI
+serve.ts        40-line Bun static server for local use
+android/        manifest, MainActivity, Scanner, ScannerBridge, icon, build script, APK
 ```
 
-The exact response will depend on the type of incident.
+**Translations are a merge layer, not a rewrite.** English lives in `data.js`; `i18n.js` overlays Hindi by id and supplies UI strings. A missing key silently falls back to English, so a partial translation never breaks a screen. The language switch persists in `localStorage` and re-renders in place, keeping quiz, checklist and bookmark state.
+
+No cookies, no analytics, no third-party scripts beyond Google Fonts (with system fallback if it is blocked). Everything a visitor does stays in their browser.
 
 ---
 
-# 📋 07 — Cybersecurity Checklists
+## Accuracy and limits
 
-Quick checklists for everyday situations.
+This is an independent awareness project. **It is not an official government site or a substitute for legal advice.**
 
-### Before clicking a link
+- Helpline numbers and portal links are provided as-is; verify current details on [cybercrime.gov.in](https://cybercrime.gov.in) before relying on them.
+- The scam library covers common patterns, not every attack. Absence of a pattern here is not proof that something is safe.
+- The message checker is a pattern matcher. "No red flags" means it found nothing in its rules, not that the message is genuine.
+- The phone scan is a heuristic audit (see the limits above), not malware detection.
 
-```text
-☐ Do I know the sender?
-☐ Is the website legitimate?
-☐ Does the URL look suspicious?
-☐ Is someone creating urgency?
-☐ Am I being asked for sensitive information?
-☐ Can I independently verify the request?
-```
-
-### Before making an online payment
-
-```text
-☐ Did I initiate the payment?
-☐ Is the recipient correct?
-☐ Am I being pressured?
-☐ Did I verify the request?
-☐ Am I sharing an OTP/PIN?
-```
+The original placeholder page from this project's first commit is still served at [`/Code/index.html`](https://aashupokemon.github.io/CyberGOD/Code/index.html).
 
 ---
 
-# 🧠 08 — Cyber Awareness
+## Contributing
 
-CyberGod won't just tell you **what** to do.
-
-It will explain **why**.
-
-Topics will include:
-
-* Social engineering
-* Human psychology in scams
-* Fear & urgency tactics
-* Trust exploitation
-* Manipulation techniques
-* Common scam patterns
-* Digital footprints
-* Privacy awareness
+Issues and pull requests are welcome — especially new scam scripts seen in the wild, corrections to helpline details, and better Hindi wording. Since this is a public repo, leave out names, phone numbers and account details.
 
 ---
 
-# 🤖 09 — AI & Cybersecurity
+## Roadmap
 
-Artificial Intelligence is changing cybersecurity.
+Shipped: the site and the Android scanner described above.
 
-CyberGod will explore both sides:
-
-### 🤖 AI for Defense
-
-* Security awareness
-* Threat detection
-* Security analysis
-* Automation
-* Incident response
-* Risk assessment
-
-### ⚠️ AI-enabled Threats
-
-* AI-generated scams
-* Deepfakes
-* Voice impersonation
-* Automated phishing
-* Fake content
-* Social engineering
-
-The goal is **awareness and defense**, not enabling malicious activity.
-
----
-
-# 📰 10 — Cyber Crime Updates
-
-A future section dedicated to understanding:
-
-* Emerging scams
-* New attack patterns
-* Security incidents
-* Major data breaches
-* New fraud techniques
-* Cybersecurity trends
-
-The focus will be on **awareness and prevention**, not sensationalism.
-
----
-
-# 🧩 CyberGod Learning Model
-
-```text
-       🌐 DIGITAL WORLD
-              │
-              ▼
-       🔎 IDENTIFY RISKS
-              │
-              ▼
-       🧠 UNDERSTAND THREATS
-              │
-              ▼
-       🛡️ PREVENT ATTACKS
-              │
-              ▼
-       🚨 RESPOND TO INCIDENTS
-              │
-              ▼
-       🔐 RECOVER & SECURE
-              │
-              ▼
-       🎯 BECOME CYBER AWARE
-```
-
----
-
-# 🚧 Project Status
-
-<div align="center">
-
-## 🚀 COMING SOON
-
-CyberGod is currently **under development**.
-
-</div>
-
-### Current Roadmap
-
-```text
-[████████░░░░░░░░░░░░] Planning & Research
-
-[██████░░░░░░░░░░░░░░] Content Development
-
-[███░░░░░░░░░░░░░░░░░] Website Development
-
-[░░░░░░░░░░░░░░░░░░░░] Testing
-
-[░░░░░░░░░░░░░░░░░░░░] Public Launch
-```
-
----
-
-# 🗺️ Roadmap
-
-### Phase 1 — Foundation
-
-* [x] Project concept
-* [x] Project identity
-* [x] Initial research
-* [ ] Website structure
-* [ ] Content architecture
-
-### Phase 2 — Cyber Crime Library
-
-* [ ] Cyber crime categories
-* [ ] Threat explanations
-* [ ] Prevention guides
-* [ ] Warning signs
-* [ ] Incident response guides
-
-### Phase 3 — Awareness Tools
-
-* [ ] Security checklists
-* [ ] Scam awareness guides
-* [ ] Password security resources
-* [ ] Cybersecurity quizzes
-* [ ] Awareness resources
-
-### Phase 4 — Advanced Features
-
-* [ ] AI-powered cyber awareness assistant
-* [ ] Threat awareness dashboard
-* [ ] Cybersecurity learning paths
-* [ ] Incident response resources
-* [ ] Community contributions
-
-### Phase 5 — 🚀 Launch
-
-* [ ] Testing
-* [ ] Security review
-* [ ] Documentation
-* [ ] Public release
-
----
-
-# 🛠️ Technology
-
-CyberGod is being designed with a focus on:
-
-```text
-🌐 Web Technologies
-📊 Data & Analytics
-🤖 Artificial Intelligence
-🔐 Cybersecurity
-☁️ Cloud Technologies
-⚙️ Automation
-```
-
-The technology stack may evolve as the project develops.
-
----
-
-# 🛡️ Responsible Cybersecurity
-
-CyberGod is an **educational and cybersecurity-awareness project.**
-
-The project focuses on:
-
-✅ Prevention
-✅ Awareness
-✅ Digital safety
-✅ Defensive security
-✅ Responsible technology use
-✅ Incident response education
-
-CyberGod does **not** encourage unauthorized access, exploitation, credential theft, malware deployment, or attacks against systems without permission.
-
-> **Learn cybersecurity to protect systems — not to harm them.**
-
----
-
-# 🤝 Contributing
-
-Cybersecurity awareness improves when knowledge is shared responsibly.
-
-Once the project opens contributions, you will be able to contribute:
-
-* 📚 Educational content
-* 📝 Documentation
-* 🔎 Research
-* 💡 Feature ideas
-* 🐛 Bug reports
-* 🎨 UI/UX improvements
-* 🌐 Translations
-* 🛡️ Security recommendations
-
-More contribution guidelines will be published closer to launch.
-
----
-
-# ⭐ Follow the Journey
-
-CyberGod is just getting started.
-
-If you're interested in:
-
-**Cybersecurity • AI • Digital Safety • Technology • Data • Online Awareness**
-
-⭐ Star the repository
-👀 Follow the project
-🤝 Contribute when contributions open
-📢 Share cybersecurity awareness
-
----
-
-# 🌐 Stay Connected
-
-<div align="center">
-
-<a href="https://github.com/Aashupokemon">
-
-<img src="https://img.shields.io/badge/GitHub-Aashupokemon-181717?style=for-the-badge&logo=github"/>
-
-</a>
-
-<a href="https://www.linkedin.com/in/ayush-gupta-31182a196/">
-
-<img src="https://img.shields.io/badge/LinkedIn-Ayush%20Gupta-0A66C2?style=for-the-badge&logo=linkedin"/>
-
-</a>
-
-</div>
-
----
-
-<div align="center">
-
-# 🛡️ CYBERGOD
-
-### **Know the threat. Protect yourself. Stay ahead.**
-
-<br>
-
-<img src="https://img.shields.io/badge/STATUS-COMING%20SOON-00ffaa?style=for-the-badge"/>
-
-<br><br>
-
-**Built with curiosity, technology & a mission to improve cyber awareness.**
-
-<br>
-
-⭐ **The digital world is evolving. Your awareness should too.**
-
-</div>
+Not built yet, in rough order of value: a crime-category taxonomy with prevention guides per category, a password/2FA lab, guided learning paths with saved progress, a personal progress dashboard, and an offline assistant over this content. The site deliberately has no AI or network dependency today.

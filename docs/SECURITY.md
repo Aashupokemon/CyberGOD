@@ -1,6 +1,6 @@
 # Security review — CyberShield
 
-Reviewed against the shipped build: site `1.2`, Android `1.2` (versionCode 3).
+Reviewed against the shipped build: website and Android `1.4` (versionCode 5).
 This is a static awareness guide, not a service, so the review focuses on
 **what runs where**, **what leaves the device**, and **what an attacker could
 turn against a visitor**.
@@ -9,7 +9,7 @@ turn against a visitor**.
 
 | Surface | Runs | Network |
 |---|---|---|
-| Website | Static HTML/CSS/JS served by GitHub Pages | Loads fonts from Google Fonts; nothing else |
+| Website | Static HTML/CSS/JS served by GitHub Pages | None — fonts are vendored, all requests are same-origin |
 | Android app | WebView loading bundled `assets/` over `file://` | None — the APK has no `INTERNET` permission |
 | Shared code | `data.js`, `i18n.js`, `i18n-content.js`, `app.js` | No `fetch`, `XMLHttpRequest`, `sendBeacon` or WebSocket |
 
@@ -37,9 +37,10 @@ are only as reliable as that clock, and nothing is signed or uploaded. It is evi
 ## Browser hardening
 
 - **Content-Security-Policy** (meta, `index.html`):
-  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none';
-  base-uri 'self'; form-action 'none'`
+  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self';
+  img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self';
+  form-action 'none'`
+  No host is whitelisted: every request the page can make is same-origin.
   `connect-src 'none'` is the important one: even if a script were injected, it could not
   exfiltrate anything. `unsafe-inline` is limited to styles (the UI uses inline
   `style` attributes for staggered animation).
@@ -50,12 +51,17 @@ are only as reliable as that clock, and nothing is signed or uploaded. It is evi
 - **External links**: `rel="noopener"` on every `target="_blank"`.
 - **No third-party JS**: no analytics, no tag managers, no CDN scripts.
 
-### Accepted risk: Google Fonts
+### Fonts are self-hosted (previous accepted risk, now closed)
 
-The page loads its font stylesheet from `fonts.googleapis.com`, which means Google
-sees each visitor's IP. This is the one outbound request and it is documented in the
-README rather than hidden. Self-hosting the woff2 files would remove it entirely and
-is the recommended next hardening step.
+The three typefaces used to load from `fonts.googleapis.com` / `fonts.gstatic.com`,
+which meant Google saw every visitor's IP on each visit. They are now vendored:
+`fonts.css` contains the same 41 `@font-face` blocks with the same files, weights and
+unicode-ranges, rewritten to point at [`../fonts/`](../fonts). Re-run
+[`tools/fetch-fonts.mjs`](../tools/fetch-fonts.mjs) to refresh them.
+
+Verified: a page load issues only same-origin requests, and the Devanagari subset loads
+from `fonts/` under `font-src 'self'`. The Android app packages the same files flat and
+reaches them under `file://` (confirmed in the WebView with `document.fonts.check`).
 
 ## Assistant
 
@@ -85,25 +91,25 @@ there is no prompt.
 
 ## Known gaps
 
-1. **Google Fonts** as above.
-2. **Sideload distribution**: Play Protect warns on install, and Play policy restricts
+1. **Sideload distribution**: Play Protect warns on install, and Play policy restricts
    `QUERY_ALL_PACKAGES`; a Play edition would need the scanner split out.
-3. **Debug signing**: acceptable for direct distribution, not for a store release.
-4. **Heuristic scanner**: false positives are expected (keyboard plugins legitimately have
+2. **Debug signing**: acceptable for direct distribution, not for a store release.
+3. **Heuristic scanner**: false positives are expected (keyboard plugins legitimately have
    no launcher icon); it cannot see root-hidden malware.
-5. **Local-only progress**: clearing browser data loses checklists and scores.
-6. **Helpline data ages**: numbers and portal paths change; they are marked as-is and
+4. **Local-only progress**: clearing browser data loses checklists and scores.
+5. **Helpline data ages**: numbers and portal paths change; they are marked as-is and
    should be verified on cybercrime.gov.in.
 
 ## Re-running this review
 
 ```bash
-bun tests/check.mjs          # 28 checks: i18n parity, anchors, encoding rules, phases present
+bun tests/check.mjs          # 37 checks: i18n parity, anchors, encoding rules, phases, vendored fonts, CSP
 ```
 
 Manual steps used for the release:
 
-1. Load the site, confirm zero console errors and no CSP violations.
+1. Load the site, confirm zero console errors and no CSP violations, and that every
+   request in the network panel is same-origin (no `fonts.googleapis.com`/`gstatic`).
 2. Load `file:///android_asset/index.html` inside the APK and confirm the app still renders
    and scripts execute under CSP (CSP applies to `file://` too).
 3. Confirm the APK has no `INTERNET` permission: `aapt2 dump permissions android/CyberShield.apk`.

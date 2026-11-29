@@ -52,6 +52,11 @@ echo "== 1/6 bundle web assets =="
 # Keep assets flat: aapt2 on Windows writes subdirectory separators as '\\',
 # which Android's asset manager cannot open. Flat files stay portable.
 cp ../index.html ../styles.css ../data.js ../i18n.js ../i18n-content.js ../app.js "$OUT/assets/"
+# Fonts are vendored, so the APK must carry them too. Flatten fonts/ into the
+# asset root and drop the "fonts/" prefix from url() so fonts.css resolves
+# next to the woff2 files inside the APK (same paths as the website, minus dir).
+cp ../fonts/*.woff2 "$OUT/assets/"
+sed 's|url(fonts/|url(|g' ../fonts.css > "$OUT/assets/fonts.css"
 
 echo "== 2/6 compile java =="
 "$JAVAC" --release 11 -Xlint:-options \

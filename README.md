@@ -105,11 +105,11 @@ Pre-filled GitHub issue links for reporting a scam pattern or correcting content
 
 | | |
 |---|---|
-| Package | `com.cybershield.app` · version 1.3 (versionCode 4) |
-| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (164 KB) |
+| Package | `com.cybershield.app` · version 1.4 (versionCode 5) |
+| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (422 KB) |
 | Requires | Android 7.0+ (API 24), targetSdk 35 |
 | Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
-| SHA-256 | `08c33f00a5d91882ada82b035d241bf25d3233a42b672f5706db593728ba68ef` |
+| SHA-256 | `545ec36371a3554aaea796ae598c2fc929c64e1aaa02615d451643cf88985764` |
 
 **Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
 
@@ -127,7 +127,7 @@ Because the APK bundles the site assets, rebuilding it is how a site change reac
 bun tests/check.mjs
 ```
 
-32 dependency-free checks: English/Hindi key parity (467 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, and the presence of each phase's UI and the golden-hour clock.
+37 dependency-free checks: English/Hindi key parity (467 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, and the presence of each phase's UI and the golden-hour clock.
 
 ## Run it locally
 
@@ -186,6 +186,9 @@ i18n.js         Hindi overlay keyed by the same ids + UI string dictionary
                 i18n-content.js  strings + Hindi overlays for categories, password lab,
                                  paths, dashboard, kit, assistant and community
 app.js          rendering, storage, quiz logic, canvas cards, checker, scan, lab, paths, assistant
+fonts/          vendored woff2 files: Plus Jakarta Sans, Space Grotesk, Noto Sans Devanagari
+fonts.css       generated @font-face rules pointing into fonts/ — no Google Fonts at runtime
+tools/          fetch-fonts.mjs — re-vendors the fonts and rewrites fonts.css
 serve.ts        40-line Bun static server for local use
 tests/          bun tests/check.mjs — content and translation checks
 docs/           SECURITY.md — security review and known gaps
@@ -195,7 +198,7 @@ android/        manifest, MainActivity, Scanner, ScannerBridge, icon, build scri
 
 **Translations are a merge layer, not a rewrite.** English lives in `data.js`; `i18n.js` overlays Hindi by id and supplies UI strings. A missing key silently falls back to English, so a partial translation never breaks a screen. The language switch persists in `localStorage` and re-renders in place, keeping quiz, checklist and bookmark state.
 
-No cookies, no analytics, no third-party scripts beyond Google Fonts (with system fallback if it is blocked). A Content-Security-Policy blocks every outbound connection (`connect-src 'none'`), and the security review with its known gaps is in [`docs/SECURITY.md`](docs/SECURITY.md).
+No cookies, no analytics, no third-party scripts, and **no third-party requests at all** — the three typefaces are vendored into [`fonts/`](fonts) and served by the site itself, so loading the page contacts only its own origin. A Content-Security-Policy allows same-origin scripts, styles, fonts and images, and blocks every outbound connection (`connect-src 'none'`), so "nothing leaves the device" is enforced by the browser rather than promised in copy. The security review with its known gaps is in [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ---
 

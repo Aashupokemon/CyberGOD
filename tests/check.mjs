@@ -152,6 +152,23 @@ ok("golden hour: every string is bilingual", missingGh.length === 0, missingGh.j
 ok("golden hour: four timestamped steps", (read("app.js").match(/id: "(call|bank|portal|letter)"/g) || []).length === 4);
 ok("golden hour: record is exportable", read("app.js").includes("cybershield-golden-hour.txt"));
 
+/* ---- 11. self-hosted fonts and a closed CSP ---- */
+const css = read("styles.css");
+const fontsCss = read("fonts.css");
+const csp = (html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/) || [])[1] || "";
+const allText = html + css + fontsCss + read("app.js") + read("data.js") + read("i18n.js") + read("i18n-content.js");
+ok("fonts: no third-party font host anywhere", !/fonts\.(googleapis|gstatic)\.com/.test(allText));
+ok("fonts: page loads its own stylesheet", /<link rel="stylesheet" href="fonts\.css"/.test(html));
+const woff2 = fs.readdirSync(path.join(root, "fonts")).filter((f) => f.endsWith(".woff2"));
+ok("fonts: woff2 files are vendored", woff2.length >= 10, `${woff2.length} files`);
+const referenced = fontsCss.split("url(fonts/").length - 1;
+const missingFonts = fontsCss.match(/url\(fonts\/([^)]+)\)/g)
+  .map((u) => u.replace("url(fonts/", "").replace(")", ""))
+  .filter((f) => !woff2.includes(f));
+ok("fonts: every face resolves locally", referenced > 0 && missingFonts.length === 0, missingFonts.join(", "));
+ok("csp: self-only fonts and no network", csp.includes("font-src 'self'") && csp.includes("connect-src 'none'")
+  && !csp.includes("https:") && !csp.includes("*"), csp);
+
 /* ---- report ---- */
 const total = checked.length + failures.length;
 if (failures.length) {

@@ -1,0 +1,153 @@
+/* ==========================================================================
+   CyberShield checks — run with: bun tests/check.mjs
+   --------------------------------------------------------------------------
+   No dependencies, no browser. Loads the real data and translation files in a
+   sandbox and asserts the invariants the UI depends on:
+     * English and Hindi have the same UI keys
+     * every data-i18n key in index.html exists
+     * every crime, quiz item, category, path and assistant entry is translated
+     * every in-page anchor referenced by the content exists
+     * the shipped scripts parse and contain no dynamic code execution
+   ========================================================================== */
+
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
+
+const failures = [];
+const checked = [];
+function ok(name, condition, detail) {
+  if (condition) checked.push(name);
+  else failures.push(detail ? `${name} — ${detail}` : name);
+}
+
+/* ---- load the real scripts, in the order index.html loads them ---- */
+const EXPORTS = ["UI_TEXT", "TRANSLATIONS", "SCAMS", "EXTRA_SCAMS", "QUIZ", "EXTRA_QUIZ",
+  "CRIME_CATEGORIES", "SCAM_CATEGORIES", "LEARNING_PATHS", "ASSISTANT_KB",
+  "HELP_SCENARIOS", "SHARE_TIPS", "CHECKLIST"];
+
+let content;
+try {
+  const source = ["data.js", "i18n.js", "i18n-content.js"].map(read).join("\n;\n") +
+    `\n;return { ${EXPORTS.join(", ")} };`;
+  content = new Function(source)();
+} catch (err) {
+  console.error("✗ content failed to load: " + err.message);
+  process.exit(1);
+}
+const { UI_TEXT, TRANSLATIONS, SCAMS, EXTRA_SCAMS, QUIZ, EXTRA_QUIZ, CRIME_CATEGORIES,
+  SCAM_CATEGORIES, LEARNING_PATHS, ASSISTANT_KB } = content;
+
+if (!UI_TEXT || !TRANSLATIONS) {
+  console.error("✗ i18n layer did not expose UI_TEXT/TRANSLATIONS");
+  process.exit(1);
+}
+
+const en = UI_TEXT.en;
+const hi = UI_TEXT.hi;
+
+/* ---- 1. UI key parity ---- */
+const missingHi = Object.keys(en).filter((k) => hi[k] === undefined);
+const extraHi = Object.keys(hi).filter((k) => en[k] === undefined);
+ok("English/Hindi UI key parity", missingHi.length === 0 && extraHi.length === 0,
+  `missing in hi: ${missingHi.slice(0, 6).join(", ")}${missingHi.length > 6 ? "…" : ""}; only in hi: ${extraHi.slice(0, 6).join(", ")}`);
+ok("UI key count is substantial", Object.keys(en).length > 250, `only ${Object.keys(en).length} keys`);
+
+/* ---- 2. every data-i18n key in the HTML exists ---- */
+const html = read("index.html");
+const htmlKeys = new Set();
+for (const attr of ["data-i18n", "data-i18n-ph", "data-i18n-aria"]) {
+  const re = new RegExp(attr + '="([^"]+)"', "g");
+  let m;
+  while ((m = re.exec(html))) htmlKeys.add(m[1]);
+}
+const missingHtmlKeys = [...htmlKeys].filter((k) => en[k] === undefined);
+ok(`all ${htmlKeys.size} HTML i18n keys exist`, missingHtmlKeys.length === 0, missingHtmlKeys.join(", "));
+
+/* ---- 3. crimes: ids, categories, Hindi overlays ---- */
+const allScams = SCAMS.concat(EXTRA_SCAMS);
+ok("every crime has a category", allScams.every((s) => s.category || SCAM_CATEGORIES[s.id]),
+  allScams.filter((s) => !s.category && !SCAM_CATEGORIES[s.id]).map((s) => s.id).join(", "));
+const catIds = new Set(CRIME_CATEGORIES.map((c) => c.id));
+ok("every category is known", allScams.every((s) => catIds.has(s.category || SCAM_CATEGORIES[s.id])),
+  allScams.filter((s) => !catIds.has(s.category || SCAM_CATEGORIES[s.id])).map((s) => s.id).join(", "));
+ok("every category has content", CRIME_CATEGORIES.every((c) =>
+  ["title", "desc", "prevent"].every((f) => en[`cat.${c.id}.${f}`] && hi[`cat.${c.id}.${f}`])),
+  CRIME_CATEGORIES.filter((c) => !["title", "desc", "prevent"].every((f) => en[`cat.${c.id}.${f}`] && hi[`cat.${c.id}.${f}`])).map((c) => c.id).join(", "));
+
+const hiScams = TRANSLATIONS.hi.scams || {};
+const scamProblems = [];
+for (const s of allScams) {
+  const t = hiScams[s.id];
+  if (!t) { scamProblems.push(`${s.id}: no Hindi`); continue; }
+  if (!t.title || !t.blurb) scamProblems.push(`${s.id}: title/blurb`);
+  if (!Array.isArray(t.how) || t.how.length !== s.how.length) scamProblems.push(`${s.id}: how length`);
+  if (!Array.isArray(t.flags) || t.flags.length !== s.flags.length) scamProblems.push(`${s.id}: flags length`);
+  if (!Array.isArray(t.action) || t.action.length !== s.action.length) scamProblems.push(`${s.id}: action length`);
+}
+ok("every crime is fully translated", scamProblems.length === 0, scamProblems.join("; "));
+
+/* ---- 4. quiz ---- */
+const allQuiz = QUIZ.concat(EXTRA_QUIZ);
+const hiQuiz = TRANSLATIONS.hi.quiz || {};
+const quizProblems = allQuiz.filter((q) => {
+  const t = hiQuiz[q.id];
+  return !t || !t.message || !t.why || !t.tell;
+}).map((q) => q.id);
+ok(`every quiz question is translated (${allQuiz.length})`, quizProblems.length === 0, quizProblems.join(", "));
+ok("quiz answers are decisive", allQuiz.every((q) => q.verdict === "scam" || q.verdict === "legit"));
+
+/* ---- 5. learning paths ---- */
+const pathProblems = [];
+for (const p of LEARNING_PATHS) {
+  if (!en[`path.${p.id}.title`] || !hi[`path.${p.id}.title`]) pathProblems.push(`${p.id}: title`);
+  if (!en[`path.${p.id}.blurb`] || !hi[`path.${p.id}.blurb`]) pathProblems.push(`${p.id}: blurb`);
+  p.modules.forEach((m, i) => {
+    const n = i + 1;
+    if (!en[`path.${p.id}.m${n}`] || !hi[`path.${p.id}.m${n}`]) pathProblems.push(`${p.id}.m${n}`);
+    if (!en[`path.${p.id}.m${n}d`] || !hi[`path.${p.id}.m${n}d`]) pathProblems.push(`${p.id}.m${n}d`);
+  });
+}
+ok("every learning step is translated", pathProblems.length === 0, pathProblems.join(", "));
+
+/* ---- 6. assistant answers ---- */
+const kbProblems = ASSISTANT_KB.filter((e) => !en[`kb.${e.id}`] || !hi[`kb.${e.id}`]).map((e) => e.id);
+ok("every assistant answer exists in both languages", kbProblems.length === 0, kbProblems.join(", "));
+ok("assistant has a fallback", ASSISTANT_KB.some((e) => e.id === "fallback"));
+
+/* ---- 7. anchors referenced by content exist ---- */
+const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+const hrefs = new Set();
+for (const p of LEARNING_PATHS) p.modules.forEach((m) => hrefs.add(m.href));
+ASSISTANT_KB.forEach((e) => hrefs.add(e.href));
+const badHrefs = [...hrefs].filter((h) => h.startsWith("#") && !ids.has(h.slice(1)));
+ok("all in-page links resolve", badHrefs.length === 0, badHrefs.join(", "));
+
+/* ---- 8. no dynamic code execution, no inline handlers ---- */
+for (const file of ["app.js", "data.js", "i18n.js", "i18n-content.js"]) {
+  const src = read(file);
+  ok(`${file}: no eval`, !/\beval\s*\(/.test(src));
+  ok(`${file}: no new Function`, !/new\s+Function\s*\(/.test(src));
+}
+ok("index.html: no inline event handlers", !/\son(click|load|error|mouseover)\s*=/.test(html));
+
+/* ---- 9. requested phases are present ---- */
+ok("phase 2: crime categories rendered", html.includes('id="categoryGrid"'));
+ok("phase 3: password lab present", html.includes('id="passwords"') && html.includes('id="pwInput"'));
+ok("phase 4: learning paths present", html.includes('id="pathGrid"'));
+ok("phase 4: dashboard present", html.includes('id="dashBoard"'));
+ok("phase 4: assistant present", html.includes('id="aiForm"'));
+ok("phase 4: community block present", html.includes('id="comReport"'));
+
+/* ---- report ---- */
+const total = checked.length + failures.length;
+if (failures.length) {
+  console.error(`\n✗ ${failures.length} of ${total} checks failed:\n`);
+  failures.forEach((f) => console.error("  • " + f));
+  process.exit(1);
+}
+console.log(`✓ ${checked.length}/${total} checks passed`);
+console.log(`  ${allScams.length} crimes · ${allQuiz.length} quiz items · ${CRIME_CATEGORIES.length} categories · ${LEARNING_PATHS.length} paths · ${ASSISTANT_KB.length} assistant entries`);
+console.log(`  UI strings: ${Object.keys(en).length} en / ${Object.keys(hi).length} hi`);

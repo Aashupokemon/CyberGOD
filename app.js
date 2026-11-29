@@ -244,6 +244,7 @@
   /* ---------------------------------------------------------------- */
   function initLibrary() {
     const grid = $("#scamGrid");
+    const catGrid = $("#categoryGrid");
     const chipsWrap = $("#libraryChips");
     const search = $("#librarySearch");
     const savedBtn = $("#savedToggle");
@@ -262,6 +263,37 @@
     const categories = ["All", ...Array.from(new Set(SCAMS.map((s) => s.tag)))];
     const catLabel = (cat) => (cat === "All" ? T("lib.all") : T("tag." + cat));
     const tagLabel = (tag) => T("tag." + tag);
+
+    /* Crime categories (Phase 2): a second, broader axis over the library. */
+    let crimeCat = "All";
+    const catOf = (s) => s.category || (typeof SCAM_CATEGORIES !== "undefined" ? SCAM_CATEGORIES[s.id] : "");
+    const catTitle = (id) => T("cat." + id + ".title");
+
+    function buildCategories() {
+      if (!catGrid) return;
+      if (typeof CRIME_CATEGORIES === "undefined") { catGrid.innerHTML = ""; return; }
+      catGrid.innerHTML = CRIME_CATEGORIES.map((c) => {
+        const n = C.scams.filter((s) => catOf(s) === c.id).length;
+        const on = crimeCat === c.id;
+        return `<button type="button" class="cat-card${on ? " on" : ""}" data-cat="${c.id}" aria-pressed="${on}">
+          <span class="cat-emoji" aria-hidden="true">${c.emoji}</span>
+          <strong>${esc(catTitle(c.id))}</strong>
+          <span class="cat-count">${esc(T("lib.count", { n }))}</span>
+          <p class="cat-desc">${esc(T("cat." + c.id + ".desc"))}</p>
+          <p class="cat-prevent"><b>${esc(T("lib.prevent"))}:</b> ${esc(T("cat." + c.id + ".prevent"))}</p>
+        </button>`;
+      }).join("");
+    }
+
+    if (catGrid) {
+      catGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cat]");
+        if (!btn) return;
+        crimeCat = crimeCat === btn.dataset.cat ? "All" : btn.dataset.cat;
+        buildCategories();
+        render();
+      });
+    }
 
     function buildChips() {
       chipsWrap.innerHTML = "";
@@ -296,6 +328,7 @@
     function render() {
       if (chipsFor !== lang) buildChips();
       const list = C.scams.filter((s) => {
+        if (crimeCat !== "All" && catOf(s) !== crimeCat) return false;
         if (category !== "All" && s.tag !== category) return false;
         if (savedOnly && !saved.has(s.id)) return false;
         if (!query) return true;
@@ -401,11 +434,13 @@
 
     redraws.push(() => {
       buildChips();
+      buildCategories();
       render();
       if (openId && dialog.open) openDialog(openId);
     });
 
     buildChips();
+    buildCategories();
     render();
   }
 
@@ -418,7 +453,8 @@
     const stepLabel = $("#quizStep");
     const scoreEl = $("#quizScore");
     const streakEl = $("#quizStreak");
-    const total = QUIZ.length;
+    const ALL_QUIZ = QUIZ.concat(typeof EXTRA_QUIZ !== "undefined" ? EXTRA_QUIZ : []);
+    const total = ALL_QUIZ.length;
 
     let ids = [];
     let index = 0;
@@ -443,7 +479,7 @@
     }
 
     function start() {
-      ids = shuffle(QUIZ.map((q) => q.id));
+      ids = shuffle(ALL_QUIZ.map((q) => q.id));
       index = 0; score = 0; streak = 0; bestStreak = 0; answered = null;
       lastRound = null;
       scoreEl.textContent = "0";
@@ -564,7 +600,7 @@
       else render();
     });
 
-    ids = QUIZ.map((q) => q.id);
+    ids = ALL_QUIZ.map((q) => q.id);
     start();
   }
 
@@ -757,6 +793,322 @@
 
     buildList();
     update(false);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* PASSWORD LAB (Phase 3)                                            */
+  /* ---------------------------------------------------------------- */
+  /* Passwords that crack instantly regardless of "entropy" maths. */
+  const PW_COMMON = ["password", "123456", "12345678", "qwerty", "admin", "welcome", "iloveyou", "letmein", "dragon", "monkey", "abc123", "111111", "000000", "india", "cricket", "money", "bank", "google", "facebook", "instagram", "whatsapp", "lord", "krishna", "shiva", "rahul", "amit"];
+
+  const PW_WORDS = ["amber", "anchor", "basket", "bamboo", "cactus", "canyon", "copper", "cricket", "dolphin", "ember", "falcon", "forest", "galaxy", "garden", "harbor", "island", "jasper", "jungle", "kettle", "lagoon", "lantern", "lemon", "mango", "meadow", "meteor", "monsoon", "nectar", "orchid", "otter", "pepper", "planet", "quartz", "raven", "river", "rocket", "saffron", "silver", "sparrow", "summit", "sunset", "tiger", "timber", "tulip", "velvet", "violet", "walnut", "willow", "zephyr"];
+
+  function initPassword() {
+    const input = $("#pwInput");
+    if (!input) return;
+    const bar = $("#pwBar");
+    const scoreEl = $("#pwScore");
+    const bitsEl = $("#pwBits");
+    const crackEl = $("#pwCrack");
+    const outEl = $("#pwOut");
+
+    const rand = (n) => {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const a = new Uint32Array(1);
+        window.crypto.getRandomValues(a);
+        return a[0] % n;
+      }
+      return Math.floor(Math.random() * n);
+    };
+
+    /* A pattern a cracking rig does not have to guess character by character. */
+    const isCommon = (p) => {
+      const low = p.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!low) return false;
+      if (PW_COMMON.some((c) => low === c || low === c + "1" || low === c + "123" || (low.length <= 12 && low.startsWith(c)))) return true;
+      if (/^(.)\1+$/.test(p)) return true;
+      if (/^(0123|1234|12345|abcdef|qwerty|asdf|abcd)/i.test(low)) return true;
+      if (/^\d+$/.test(p)) return true;
+      return false;
+    };
+
+    const bitsOf = (p) => {
+      let set = 0;
+      if (/[a-z]/.test(p)) set += 26;
+      if (/[A-Z]/.test(p)) set += 26;
+      if (/[0-9]/.test(p)) set += 10;
+      if (/[^a-zA-Z0-9]/.test(p)) set += 33;
+      if (!set || !p) return 0;
+      return Math.round(p.length * Math.log2(set));
+    };
+
+    const crackText = (bits) => {
+      const seconds = Math.pow(2, Math.min(bits, 240)) / 1e10;
+      if (seconds < 1) return T("pw.instant");
+      if (seconds < 60) return T("pw.sec", { n: Math.max(1, Math.round(seconds)) });
+      if (seconds < 3600) return T("pw.min", { n: Math.round(seconds / 60) });
+      if (seconds < 86400) return T("pw.hr", { n: Math.round(seconds / 3600) });
+      if (seconds < 31557600) return T("pw.day", { n: Math.round(seconds / 86400) });
+      const years = seconds / 31557600;
+      if (years > 1e6) return T("pw.forever");
+      if (years < 1000) return T("pw.yr", { n: Math.round(years) });
+      return T("pw.century", { n: Math.round(years / 100).toLocaleString() });
+    };
+
+    function paint() {
+      const value = input.value;
+      const common = isCommon(value);
+      const bits = common ? Math.min(bitsOf(value), 18) : bitsOf(value);
+      const score = !value ? -1 : common ? 0 : bits < 28 ? 0 : bits < 40 ? 1 : bits < 60 ? 2 : bits < 80 ? 3 : 4;
+      bar.style.width = score < 0 ? "0%" : ["10%", "30%", "55%", "80%", "100%"][score];
+      bar.dataset.score = String(Math.max(0, score));
+      scoreEl.textContent = score < 0 ? "—" : T("pw.score" + score);
+      bitsEl.textContent = value ? T("pw.entropy", { bits }) : "";
+      crackEl.textContent = value ? T("pw.crack", { time: crackText(bits) }) : "";
+    }
+
+    input.addEventListener("input", paint);
+
+    $("#pwGenerate").addEventListener("click", () => {
+      const lower = "abcdefghijkmnopqrstuvwxyz";
+      const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const digits = "23456789";
+      const symbols = "!@#$%^&*-_=+?";
+      const all = lower + upper + digits + symbols;
+      const pick = (set) => set[rand(set.length)];
+      const chars = [pick(lower), pick(upper), pick(digits), pick(symbols)];
+      while (chars.length < 20) chars.push(pick(all));
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = rand(i + 1);
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+      input.value = chars.join("");
+      outEl.textContent = input.value;
+      paint();
+    });
+
+    $("#pwPassphrase").addEventListener("click", () => {
+      const words = [];
+      while (words.length < 4) {
+        const w = PW_WORDS[rand(PW_WORDS.length)];
+        if (words.indexOf(w) === -1) words.push(w);
+      }
+      input.value = words.join("-") + "-" + String(10 + rand(90));
+      outEl.textContent = input.value;
+      paint();
+    });
+
+    $("#pwCopy").addEventListener("click", () => {
+      if (!input.value) return;
+      copyText(input.value)
+        .then(() => { outEl.textContent = input.value; toast(T("pw.copied")); })
+        .catch(() => { outEl.textContent = input.value; toast(T("toast.copyFail")); });
+    });
+
+    redraws.push(paint);
+    paint();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* LEARNING PATHS + DASHBOARD + RESPONSE KIT (Phase 4)               */
+  /* ---------------------------------------------------------------- */
+  function initLearn() {
+    const grid = $("#pathGrid");
+    if (!grid) return;
+    const dash = $("#dashBoard");
+    const kit = $("#kitCard");
+    const QUIZ_TOTAL = QUIZ.length + (typeof EXTRA_QUIZ !== "undefined" ? EXTRA_QUIZ.length : 0);
+
+    let done = new Set(store.get("cs_paths", []));
+    const totalModules = LEARNING_PATHS.reduce((n, p) => n + p.modules.length, 0);
+
+    function buildPaths() {
+      grid.innerHTML = LEARNING_PATHS.map((p) => {
+        const finished = p.modules.filter((m) => done.has(m.id)).length;
+        const pct = Math.round((finished / p.modules.length) * 100);
+        return `<article class="path-card">
+          <div class="path-top">
+            <span class="path-emoji" aria-hidden="true">${p.emoji}</span>
+            <span class="path-level">${esc(T("learn.level." + p.level))}</span>
+            <span class="path-min">${p.minutes} min</span>
+          </div>
+          <h3>${esc(T("path." + p.id + ".title"))}</h3>
+          <p class="path-blurb">${esc(T("path." + p.id + ".blurb"))}</p>
+          <div class="path-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+          <p class="muted small">${esc(T("learn.progress", { done: finished, total: p.modules.length }))}</p>
+          <ul class="path-mods">
+            ${p.modules.map((m, i) => {
+              const title = T("path." + p.id + ".m" + (i + 1));
+              return `<li class="path-mod${done.has(m.id) ? " done" : ""}">
+                <input type="checkbox" data-mod="${m.id}" ${done.has(m.id) ? "checked" : ""} aria-label="${esc(T("learn.mark", { title }))}" />
+                <div>
+                  <a href="${m.href}">${esc(title)}</a>
+                  <small>${esc(T("path." + p.id + ".m" + (i + 1) + "d"))}</small>
+                </div>
+              </li>`;
+            }).join("")}
+          </ul>
+        </article>`;
+      }).join("");
+    }
+
+    function buildDash() {
+      if (!dash) return;
+      const checks = (store.get("cs_checklist", []) || []).length;
+      const pct = Math.round((checks / C.checklist.length) * 100);
+      const best = store.get("cs_quiz_best", 0);
+      const saved = (store.get("cs_saved", []) || []).length;
+      const scans = store.get("cs_scans", 0);
+      const modules = done.size;
+
+      let focus = T("dash.focusDone");
+      if (pct < 100) focus = T("dash.focusChecklist", { pct });
+      else if (best < QUIZ_TOTAL) focus = T("dash.focusQuiz");
+      else if (!scans) focus = T("dash.focusScan");
+      else if (modules < totalModules) focus = T("dash.focusPath");
+
+      const watch = C.scams.filter((s) => s.severity === "high").slice(0, 3);
+
+      dash.innerHTML = `
+        <div class="dash-head">
+          <h3>${esc(T("learn.dashboard"))}</h3>
+          <p class="muted small">${esc(T("dash.note"))}</p>
+        </div>
+        <div class="dash-stats">
+          <div class="dash-stat"><b>${pct}%</b><span>${esc(T("dash.checklist"))}</span></div>
+          <div class="dash-stat"><b>${best}/${QUIZ_TOTAL}</b><span>${esc(T("dash.quiz"))}</span></div>
+          <div class="dash-stat"><b>${saved}</b><span>${esc(T("dash.saved"))}</span></div>
+          <div class="dash-stat"><b>${scans}</b><span>${esc(T("dash.scans"))}</span></div>
+          <div class="dash-stat"><b>${modules}/${totalModules}</b><span>${esc(T("dash.modules"))}</span></div>
+        </div>
+        <p class="dash-focus"><b>${esc(T("dash.focus"))}:</b> ${esc(focus)}</p>
+        <div class="dash-watch">
+          <h4>${esc(T("dash.watch"))}</h4>
+          <p class="muted small">${esc(T("dash.watchSub"))}</p>
+          <ul>
+            ${watch.map((s) => `<li><span aria-hidden="true">${s.emoji}</span> ${esc(s.title)} <a href="#library" class="dash-open">${esc(T("dash.open"))}</a></li>`).join("")}
+          </ul>
+        </div>`;
+    }
+
+    grid.addEventListener("change", (e) => {
+      const box = e.target.closest("[data-mod]");
+      if (!box) return;
+      const id = box.dataset.mod;
+      if (box.checked) done.add(id); else done.delete(id);
+      store.set("cs_paths", Array.from(done));
+      buildPaths();
+      buildDash();
+    });
+
+    const KITS = {
+      first: ["kit.cardTitle", "kit.cardBody", "cybershield-first-hour.txt"],
+      evidence: ["kit.evidenceTitle", "kit.evidenceBody", "cybershield-evidence-checklist.txt"],
+      escalate: ["kit.escalateTitle", "kit.escalateBody", "cybershield-bank-complaint.txt"]
+    };
+
+    if (kit) {
+      kit.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-kit]");
+        if (!btn) return;
+        const spec = KITS[btn.dataset.kit];
+        if (!spec) return;
+        const text = T(spec[0]) + "\n" + "=".repeat(48) + "\n\n" + T(spec[1]) + "\n";
+        download(spec[2], text).then((ok) => toast(ok ? T("kit.saved") : T("toast.saveFail")));
+      });
+    }
+
+    redraws.push(() => { buildPaths(); buildDash(); });
+    buildPaths();
+    buildDash();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* OFFLINE ASSISTANT (Phase 4)                                       */
+  /* ---------------------------------------------------------------- */
+  function initAssistant() {
+    const log = $("#aiLog");
+    const form = $("#aiForm");
+    const input = $("#aiInput");
+    const chips = $("#aiSuggest");
+    if (!log || !form) return;
+
+    const messages = [];
+
+    function match(text) {
+      const hay = " " + text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim() + " ";
+      let best = null;
+      let bestScore = 0;
+      ASSISTANT_KB.forEach((entry) => {
+        if (!entry.keywords.length) return;
+        let score = 0;
+        entry.keywords.forEach((k) => {
+          if (hay.indexOf(k.toLowerCase()) !== -1) score += k.split(" ").length * 3 + k.length / 8;
+        });
+        if (score > bestScore) { bestScore = score; best = entry; }
+      });
+      return best || ASSISTANT_KB.filter((e) => e.id === "fallback")[0] || ASSISTANT_KB[0];
+    }
+
+    function renderLog() {
+      log.innerHTML = messages.map((m) => {
+        if (m.role === "you") {
+          return `<div class="ai-msg you"><span class="ai-who">${esc(T("ai.you"))}</span><p>${esc(m.text)}</p></div>`;
+        }
+        return `<div class="ai-msg bot"><span class="ai-who">${esc(T("ai.answerLabel"))}</span><p>${esc(T(m.key))}</p>
+          <a class="btn btn-ghost btn-sm" href="${m.href}">${esc(T("ai.open"))}</a></div>`;
+      }).join("");
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function buildChips() {
+      if (!chips) return;
+      chips.innerHTML = [];
+      ["ai.s1", "ai.s2", "ai.s3", "ai.s4", "ai.s5"].forEach((key) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = T(key);
+        b.addEventListener("click", () => {
+          input.value = T(key);
+          form.requestSubmit();
+        });
+        chips.appendChild(b);
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      messages.push({ role: "you", text });
+      const hit = match(text);
+      messages.push({ role: "bot", key: "kb." + hit.id, href: hit.href });
+      renderLog();
+    });
+
+    redraws.push(() => { buildChips(); renderLog(); });
+    buildChips();
+    renderLog();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* COMMUNITY CONTRIBUTIONS (Phase 4)                                 */
+  /* ---------------------------------------------------------------- */
+  function initCommunity() {
+    const report = $("#comReport");
+    const fix = $("#comFix");
+    if (!report && !fix) return;
+    const base = "https://github.com/Aashupokemon/CyberGOD/issues/new";
+
+    function paint() {
+      if (report) report.href = base + "?title=" + encodeURIComponent(T("com.reportTitle")) + "&body=" + encodeURIComponent(T("com.reportBody"));
+      if (fix) fix.href = base + "?title=" + encodeURIComponent(T("com.fixTitle")) + "&body=" + encodeURIComponent(T("com.fixBody"));
+    }
+
+    redraws.push(paint);
+    paint();
   }
 
   /* ---------------------------------------------------------------- */
@@ -1208,6 +1560,7 @@
           result = analyze(raw);
           lastScan = Date.now();
           store.set("cs_last_scan", lastScan);
+          store.set("cs_scans", store.get("cs_scans", 0) + 1);
           state = "done";
           render();
         } catch (e) {
@@ -1245,6 +1598,10 @@
     initQuiz();
     initDecoder();
     initToolkit();
+    initPassword();
+    initLearn();
+    initAssistant();
+    initCommunity();
     initShare();
     initLangSwitch();
 

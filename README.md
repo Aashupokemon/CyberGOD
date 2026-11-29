@@ -73,15 +73,39 @@ A browser cannot enumerate installed apps, so on the website the scan section ex
 
 ---
 
+### 🧭 Crime categories
+
+Six families — UPI & payments, banking & cards, impersonation, jobs & investments, social & harassment, devices & accounts — each with what it covers and one line of prevention. Tapping a category filters the library; there are 16 crimes in total.
+
+### 🔐 Password lab
+
+A made-up password is scored by estimated entropy and guessing time, with dictionary words, repeats and digit-only strings forced down to "very weak" instead of being flattered by length. Includes a 20-character generator, a four-word passphrase generator, copy, and the three rules that matter most plus 2FA guidance.
+
+### 🎓 Learning paths and dashboard
+
+Four guided paths (first hour, everyday, families, work & money) with 16 steps that link into the section that teaches them and remember what is done. The dashboard counts checklist progress, best quiz score, bookmarks, phone scans and completed steps from this browser only, and suggests the next useful thing to do.
+
+### 🧰 Incident response kit
+
+Three downloadable files generated in-page: a first-hour card, an evidence checklist, and a written bank complaint template that cites RBI's limited-liability framework and the RBI Ombudsman step.
+
+### 💬 Offline assistant
+
+Describe what happened in your own words and keyword matching over this guide's own content returns the relevant answer plus a link to the section. It runs entirely on the device — no model, no API key, no request; the CSP's `connect-src 'none'` makes that structural rather than a promise.
+
+### 🤝 Community contributions
+
+Pre-filled GitHub issue links for reporting a scam pattern or correcting content, with a reminder that issues are public and must not contain personal details.
+
 ## The Android app
 
 | | |
 |---|---|
-| Package | `com.cybershield.app` · version 1.1 (versionCode 2) |
-| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (132 KB) |
+| Package | `com.cybershield.app` · version 1.2 (versionCode 3) |
+| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (160 KB) |
 | Requires | Android 7.0+ (API 24), targetSdk 35 |
 | Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
-| SHA-256 | `4f869de7944424b5b79bd1f580b26f762ecae9bc4f7c5d6daf82446a41e26e7d` |
+| SHA-256 | `ef02511e32d78247fdb181348e3c58f563f2452568127e7751c2fe30a694e3af` |
 
 **Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
 
@@ -92,6 +116,14 @@ Because the APK bundles the site assets, rebuilding it is how a site change reac
 `QUERY_ALL_PACKAGES` is a restricted permission for Play distribution; this build is for direct sideloading or a store that permits it.
 
 ---
+
+## Testing
+
+```bash
+bun tests/check.mjs
+```
+
+28 dependency-free checks: English/Hindi key parity (467 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, and the presence of each phase's UI.
 
 ## Run it locally
 
@@ -147,15 +179,19 @@ index.html      sections, nav, dialog, footer
 styles.css      design tokens, layout, Hindi typography, animations
 data.js         all English content: scenarios, scams, quiz, rules, checklist, tips
 i18n.js         Hindi overlay keyed by the same ids + UI string dictionary
-app.js          rendering, storage, quiz logic, canvas cards, message checker, scan UI
+                i18n-content.js  strings + Hindi overlays for categories, password lab,
+                                 paths, dashboard, kit, assistant and community
+app.js          rendering, storage, quiz logic, canvas cards, checker, scan, lab, paths, assistant
 serve.ts        40-line Bun static server for local use
+tests/          bun tests/check.mjs — content and translation checks
+docs/           SECURITY.md — security review and known gaps
 android/        manifest, MainActivity, Scanner, ScannerBridge, icon, build script, APK
                 version.properties (single version source), SIGNING.md
 ```
 
 **Translations are a merge layer, not a rewrite.** English lives in `data.js`; `i18n.js` overlays Hindi by id and supplies UI strings. A missing key silently falls back to English, so a partial translation never breaks a screen. The language switch persists in `localStorage` and re-renders in place, keeping quiz, checklist and bookmark state.
 
-No cookies, no analytics, no third-party scripts beyond Google Fonts (with system fallback if it is blocked). Everything a visitor does stays in their browser.
+No cookies, no analytics, no third-party scripts beyond Google Fonts (with system fallback if it is blocked). A Content-Security-Policy blocks every outbound connection (`connect-src 'none'`), and the security review with its known gaps is in [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ---
 
@@ -167,6 +203,7 @@ This is an independent awareness project. **It is not an official government sit
 - The scam library covers common patterns, not every attack. Absence of a pattern here is not proof that something is safe.
 - The message checker is a pattern matcher. "No red flags" means it found nothing in its rules, not that the message is genuine.
 - The phone scan is a heuristic audit (see the limits above), not malware detection.
+- The assistant is keyword matching over this guide, not a language model: phrasing it has no keywords for will fall back to a general answer.
 
 The original placeholder page from this project's first commit is still served at [`/Code/index.html`](https://aashupokemon.github.io/CyberGOD/Code/index.html).
 
@@ -180,6 +217,6 @@ Issues and pull requests are welcome — especially new scam scripts seen in the
 
 ## Roadmap
 
-Shipped: the site and the Android scanner described above.
+Shipped: the bilingual site (help flows, golden hour, 16-crime library with categories, quiz, message checker, password lab, toolkit, learning paths, dashboard, response kit, offline assistant, cards), the Android app with the on-device scanner, and the release/test/signing tooling above.
 
-Not built yet, in rough order of value: a crime-category taxonomy with prevention guides per category, a password/2FA lab, guided learning paths with saved progress, a personal progress dashboard, and an offline assistant over this content. The site deliberately has no AI or network dependency today.
+Candidates next, in rough order of value: self-host the fonts so the "nothing leaves your device" claim is literally true, make the site an installable PWA with an Android share target (share an SMS straight into the checker), a golden-hour act-now timer, and a Play-compatible edition without `QUERY_ALL_PACKAGES`. The site deliberately still has no model, no backend and no tracking.

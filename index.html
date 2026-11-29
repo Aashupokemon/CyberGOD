@@ -6,6 +6,8 @@
 <title>CyberShield — Know the scam. Beat the scam.</title>
 <meta name="description" content="A free, interactive cyber awareness guide: spot scams, check suspicious messages, learn the golden-hour steps after cyber fraud, and reach the right helpline. No login. Works offline. Available in English and Hindi." />
 <meta name="theme-color" content="#070b16" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,6 +35,8 @@
       <a href="#decoder" data-i18n="nav.checker">Message checker</a>
       <a href="#scan" data-i18n="nav.scan">Phone scan</a>
       <a href="#toolkit" data-i18n="nav.toolkit">My toolkit</a>
+      <a href="#learn" data-i18n="nav.learn">Learn</a>
+      <a href="#assistant" data-i18n="nav.assistant">Assistant</a>
       <a href="#share" data-i18n="nav.share">Share</a>
     </nav>
     <div class="lang-switch" role="group" aria-label="Language / भाषा">
@@ -169,6 +173,12 @@
       <p class="section-sub" data-i18n="library.sub">Thirteen scams that account for most losses. Tap any card to see how it works, the red flags, and what to do. Star the ones you want to remember.</p>
     </div>
 
+    <div class="cat-head">
+      <h3 data-i18n="lib.catTitle">Crime categories</h3>
+      <p class="muted small" data-i18n="lib.catSub">Six families cover almost every case in this library. Pick one to see only those crimes.</p>
+    </div>
+    <div class="cat-grid" id="categoryGrid" role="group" data-i18n-aria="lib.catAria" aria-label="Filter crimes by category"></div>
+
     <div class="library-toolbar">
       <label class="search">
         <span aria-hidden="true">🔎</span>
@@ -261,6 +271,105 @@
         <p data-i18n="toolkit.note3b">Any message that needs money or secrecy within minutes is a scam. Always sleep on it.</p>
       </div>
     </div>
+
+    <div class="pw card" id="passwords">
+      <div class="pw-intro">
+        <h3 data-i18n="pw.title">Password lab</h3>
+        <p class="muted" data-i18n="pw.sub">Length beats complexity. Test a made-up password here — never type a real one.</p>
+      </div>
+      <div class="pw-grid">
+        <div class="pw-test">
+          <label class="field-label" for="pwInput" data-i18n="pw.label">Test a made-up password</label>
+          <input id="pwInput" class="pw-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+            data-i18n-ph="pw.ph" placeholder="e.g. purple-mango-train-42" />
+          <div class="pw-meter" aria-hidden="true"><span id="pwBar"></span></div>
+          <p class="pw-score"><strong id="pwScore">—</strong> <span class="muted small" id="pwBits"></span></p>
+          <p class="pw-crack muted small" id="pwCrack"></p>
+          <p class="pw-warn small" data-i18n="pw.warn">Nothing you type is stored or sent. This page makes no network calls.</p>
+          <div class="pw-actions">
+            <button class="btn btn-primary btn-sm" id="pwGenerate" data-i18n="pw.gen">Generate a strong password</button>
+            <button class="btn btn-ghost btn-sm" id="pwPassphrase" data-i18n="pw.pass">Generate a passphrase</button>
+            <button class="btn btn-ghost btn-sm" id="pwCopy" data-i18n="pw.copy">Copy</button>
+          </div>
+          <p class="pw-out" id="pwOut" aria-live="polite"></p>
+        </div>
+        <div class="pw-rules">
+          <h4 data-i18n="pw.rules">Three rules that matter more than the rest</h4>
+          <ul>
+            <li data-i18n="pw.r1">One unique passphrase for email and banking. If your email falls, every password reset falls with it.</li>
+            <li data-i18n="pw.r2">Turn on two-factor authentication: an authenticator app or a passkey, not SMS where you have a choice.</li>
+            <li data-i18n="pw.r3">Use a password manager so you only ever memorise one strong passphrase.</li>
+          </ul>
+          <p class="muted small" data-i18n="pw.breach">Check breaches at haveibeenpwned.com with your email only — never type a password there.</p>
+          <p class="pw-hint" data-i18n="pw.hint">Four random words beat "P@ssw0rd!" every time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEARN ============ -->
+  <section class="wrap section" id="learn">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="learn.eyebrow">Guided paths</p>
+      <h2 data-i18n="learn.title">Learn in the right order</h2>
+      <p class="section-sub" data-i18n="learn.sub">Pick the path that sounds like you. Each step opens the section that teaches it, and your progress stays on this device.</p>
+    </div>
+
+    <div class="path-grid" id="pathGrid"></div>
+
+    <div class="dash card" id="dashBoard" aria-live="polite"></div>
+
+    <div class="kit card" id="kitCard">
+      <div class="kit-head">
+        <h3 data-i18n="learn.kit">Incident response kit</h3>
+        <p class="muted" data-i18n="learn.kitSub">Three files to keep ready before anything happens. They are generated here, from this page.</p>
+      </div>
+      <div class="kit-grid">
+        <div class="kit-item">
+          <span aria-hidden="true">⏱️</span>
+          <h4 data-i18n="kit.first">First hour card</h4>
+          <p class="muted small" data-i18n="kit.firstDesc">Who to call, in what order, and the references to note down.</p>
+          <button class="btn btn-primary btn-sm" data-kit="first" data-i18n="kit.download">⬇️ Download</button>
+        </div>
+        <div class="kit-item">
+          <span aria-hidden="true">🗂️</span>
+          <h4 data-i18n="kit.evidence">Evidence checklist</h4>
+          <p class="muted small" data-i18n="kit.evidenceDesc">What to screenshot, download and write down while it is fresh.</p>
+          <button class="btn btn-primary btn-sm" data-kit="evidence" data-i18n="kit.download">⬇️ Download</button>
+        </div>
+        <div class="kit-item">
+          <span aria-hidden="true">✉️</span>
+          <h4 data-i18n="kit.escalate">Bank escalation letter</h4>
+          <p class="muted small" data-i18n="kit.escalateDesc">A written complaint template for your bank, and the RBI Ombudsman step.</p>
+          <button class="btn btn-primary btn-sm" data-kit="escalate" data-i18n="kit.download">⬇️ Download</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ASSISTANT ============ -->
+  <section class="wrap section" id="assistant">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="ai.eyebrow">Ask, don't guess</p>
+      <h2 data-i18n="ai.title">Cyber awareness assistant</h2>
+      <p class="section-sub" data-i18n="ai.sub">Describe what happened in your own words. Answers come from this guide's library, on this device.</p>
+    </div>
+
+    <div class="ai card">
+      <div class="ai-top">
+        <span class="ai-badge" data-i18n="ai.badge">Offline</span>
+        <p class="muted small" data-i18n="ai.note">Runs entirely in your browser: keyword matching over this site's own content. No AI service, no API key, nothing you type leaves your device.</p>
+      </div>
+      <div class="ai-log" id="aiLog" aria-live="polite"></div>
+      <p class="field-label" data-i18n="ai.suggest">Try one of these</p>
+      <div class="chips" id="aiSuggest"></div>
+      <form class="ai-form" id="aiForm">
+        <label class="sr-only" for="aiInput" data-i18n="ai.ph">e.g. someone asked for my OTP and I shared it</label>
+        <input id="aiInput" class="pw-input" type="text" autocomplete="off" maxlength="300"
+          data-i18n-ph="ai.ph" placeholder="e.g. someone asked for my OTP and I shared it" />
+        <button class="btn btn-primary" type="submit" data-i18n="ai.send">Ask</button>
+      </form>
+    </div>
   </section>
 
   <!-- ============ SHARE ============ -->
@@ -285,6 +394,19 @@
       <div class="share-preview">
         <canvas id="shareCanvas" width="1080" height="1350" aria-label="Awareness card preview"></canvas>
       </div>
+    </div>
+
+    <div class="community card">
+      <div class="com-copy">
+        <h3 data-i18n="com.title">Community contributions</h3>
+        <p class="muted" data-i18n="com.sub">Seen a scam this guide misses? Send it to the project on GitHub. Issues are public, so leave out names, phone numbers and account details.</p>
+      </div>
+      <div class="com-actions">
+        <a class="btn btn-primary btn-sm" id="comReport" target="_blank" rel="noopener" data-i18n="com.report">Report a scam pattern</a>
+        <a class="btn btn-ghost btn-sm" id="comFix" target="_blank" rel="noopener" data-i18n="com.fix">Suggest a correction</a>
+        <a class="btn btn-ghost btn-sm" id="comRepo" href="https://github.com/Aashupokemon/CyberGOD" target="_blank" rel="noopener" data-i18n="com.repo">View the project</a>
+      </div>
+      <p class="muted small com-note" data-i18n="com.note">Opens a pre-filled GitHub issue — nothing is submitted from this page.</p>
     </div>
   </section>
 
@@ -369,6 +491,7 @@
 
 <script src="data.js"></script>
 <script src="i18n.js"></script>
+<script src="i18n-content.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

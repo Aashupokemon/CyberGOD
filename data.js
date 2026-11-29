@@ -485,3 +485,215 @@ const SHARE_TIPS = [
   }
 ];
 
+/* ==========================================================================
+   Phase 2-4 content
+   --------------------------------------------------------------------------
+   Crime categories, extra crimes, more quiz questions, guided learning paths
+   and the offline assistant's knowledge base. Hindi overlays live in
+   i18n-content.js, keyed by the same ids.
+   ========================================================================== */
+
+/* ---- Crime categories (labels, descriptions and prevention: i18n-content.js) ---- */
+const CRIME_CATEGORIES = [
+  { id: "payments", emoji: "📲" },
+  { id: "banking", emoji: "🏦" },
+  { id: "impostor", emoji: "🎭" },
+  { id: "money", emoji: "💼" },
+  { id: "social", emoji: "💬" },
+  { id: "devices", emoji: "📵" }
+];
+
+/* Category for every crime in the library (id -> category id). */
+const SCAM_CATEGORIES = {
+  "upi-collect": "payments",
+  "qr-scam": "payments",
+  "autopay-mandate": "payments",
+  "fake-kyc": "banking",
+  "otp-call": "banking",
+  "phishing-mail": "banking",
+  "digital-arrest": "impostor",
+  "fake-support": "impostor",
+  "deepfake-call": "impostor",
+  "task-job": "money",
+  "investment": "money",
+  "lottery": "money",
+  "loan-app": "money",
+  "romance": "social",
+  "sextortion": "social",
+  "sim-swap": "devices"
+};
+
+/* ---- Three crimes added in Phase 2 ---- */
+const EXTRA_SCAMS = [
+  {
+    id: "fake-support", category: "impostor", emoji: "🎧", tag: "Impersonation", severity: "high",
+    title: "Fake customer care & screen sharing",
+    blurb: "A 'support agent' who needs remote access to fix your problem.",
+    how: [
+      "You search for a bank, airline or courier helpline and call the number from a sponsored ad, a comment or a forwarded message — it belongs to the scammer.",
+      "The 'agent' asks you to install AnyDesk, TeamViewer or a 'support' app so they can 'check the issue'.",
+      "Once screen sharing starts they read your OTPs, open your banking app and move the money."
+    ],
+    flags: [
+      "Support asking you to install a remote-access app",
+      "Helpline numbers from search ads, social comments or forwards",
+      "'Your screen is frozen, let me take control'",
+      "Anyone asking for your UPI PIN 'to check the account'"
+    ],
+    action: [
+      "Hang up and use only the number on your card or in the official app",
+      "Never install remote-access apps for support",
+      "If you already shared access: uninstall, change passwords, call 1930"
+    ]
+  },
+  {
+    id: "deepfake-call", category: "impostor", emoji: "🤖", tag: "Impersonation", severity: "high",
+    title: "AI voice clone & deepfake video",
+    blurb: "Your child's voice, a friend's face — generated in minutes.",
+    how: [
+      "A short clip of a voice or face posted publicly is enough to train a clone.",
+      "The cloned voice calls a relative: 'I'm in trouble, send money now, don't tell anyone'.",
+      "Video calls use looping footage or a face swap that looks right for about a minute."
+    ],
+    flags: [
+      "An urgent money demand in a familiar voice",
+      "Refusing to answer something only the real person would know",
+      "Asking you to stay on the call and not tell family",
+      "A video call where the face looks stiff or the lips are slightly out of sync"
+    ],
+    action: [
+      "Hang up and call the person back on their saved number",
+      "Ask a personal question only they could answer",
+      "Report the number and profile; never pay"
+    ]
+  },
+  {
+    id: "autopay-mandate", category: "payments", emoji: "🔁", tag: "Payments", severity: "medium",
+    title: "Silent UPI autopay mandates",
+    blurb: "A ₹10 'verification' that becomes a monthly debit.",
+    how: [
+      "A small payment or mandate is set up while you think you are verifying an account or claiming a refund.",
+      "The mandate allows recurring debits of a much larger amount, often without an OTP each time.",
+      "Money leaves weekly or monthly until you find and cancel the mandate."
+    ],
+    flags: [
+      "'Set up autopay to receive your refund'",
+      "Requests to approve a mandate for ₹1–₹10",
+      "Unknown recurring debits of the same amount",
+      "Apps asking for autopay to 'verify' your account"
+    ],
+    action: [
+      "Open your UPI app → Autopay / Mandates and cancel anything unfamiliar",
+      "Report the mandate and merchant to your bank",
+      "If money moved, call 1930 and file on cybercrime.gov.in"
+    ]
+  }
+];
+
+/* ---- Six more quiz questions (Phase 3) ---- */
+const EXTRA_QUIZ = [
+  {
+    id: "q-password-reset", from: "IT Helpdesk", channel: "Email",
+    message: "Your password expires today. Confirm your current password and choose a new one here: http://company-it-reset.top",
+    verdict: "scam",
+    why: "A reset flow never asks for your current password, and the domain is not your company's. The link exists to harvest both.",
+    tell: "Changing a password should start from the app or site you already trust."
+  },
+  {
+    id: "q-push-approve", from: "Unknown caller", channel: "Phone call",
+    message: "\"I've sent a login approval to your bank app so I can verify your identity. Just tap Approve and read me the number that appears.\"",
+    verdict: "scam",
+    why: "Approving a login or payment request is the same as handing over the keys. Nobody verifying your identity needs you to approve their login.",
+    tell: "If someone is asking you to approve, they are the one logging in."
+  },
+  {
+    id: "q-screen-share", from: "Courier Support", channel: "WhatsApp",
+    message: "Sir, your parcel is stuck at customs. Install AnyDesk and share your screen so I can fix the address and release it.",
+    verdict: "scam",
+    why: "Screen sharing gives the caller your banking app, your OTP pop-ups and your PIN. No courier needs remote access to deliver a parcel.",
+    tell: "Remote access is never support. It is access."
+  },
+  {
+    id: "q-autopay-link", from: "+91 70XXXX 1188", channel: "SMS",
+    message: "Your Netflix autopay of ₹149 failed. Update your card here within 2 hours to avoid account suspension: http://netflix-billing.top",
+    verdict: "scam",
+    why: "A streaming service does not text a shortlink for card details. The deadline is invented and the domain is not netflix.com.",
+    tell: "Billing problems are fixed inside the app, not through an SMS link."
+  },
+  {
+    id: "q-deepfake-voice", from: "+91 99XXXX 0044", channel: "Voice note",
+    message: "Mummy, my phone broke, this is my new number. I need ₹20,000 right now for an emergency. Please don't call, just send it.",
+    verdict: "scam",
+    why: "A new number, an emergency and a request not to call. That combination defeats the only check that works: calling the saved number.",
+    tell: "'Don't call' is the tell. Always call back on the number you already have."
+  },
+  {
+    id: "q-airport-wifi", from: "Free_Airport_WiFi", channel: "Wi-Fi login",
+    message: "Welcome! Sign in with your bank username and password to get 2 hours of free internet.",
+    verdict: "scam",
+    why: "No airport, hotel or cafe needs your bank credentials for Wi-Fi. This is a credential harvester on a lookalike network.",
+    tell: "Free Wi-Fi asks for an email or a room number — never a password that matters."
+  }
+];
+
+/* ---- Guided learning paths (Phase 4) ---- */
+const LEARNING_PATHS = [
+  {
+    id: "first-hour", emoji: "⏱️", level: "starter", minutes: 12,
+    modules: [
+      { id: "first-hour-1", href: "#flow" },
+      { id: "first-hour-2", href: "#help" },
+      { id: "first-hour-3", href: "#toolkit" },
+      { id: "first-hour-4", href: "#quiz" }
+    ]
+  },
+  {
+    id: "daily", emoji: "🛡️", level: "core", minutes: 18,
+    modules: [
+      { id: "daily-1", href: "#library" },
+      { id: "daily-2", href: "#decoder" },
+      { id: "daily-3", href: "#toolkit" },
+      { id: "daily-4", href: "#quiz" }
+    ]
+  },
+  {
+    id: "family", emoji: "👪", level: "guide", minutes: 15,
+    modules: [
+      { id: "family-1", href: "#share" },
+      { id: "family-2", href: "#library" },
+      { id: "family-3", href: "#scan" },
+      { id: "family-4", href: "#help" }
+    ]
+  },
+  {
+    id: "work-money", emoji: "💼", level: "advanced", minutes: 22,
+    modules: [
+      { id: "work-money-1", href: "#library" },
+      { id: "work-money-2", href: "#passwords" },
+      { id: "work-money-3", href: "#decoder" },
+      { id: "work-money-4", href: "#help" }
+    ]
+  }
+];
+
+/* ---- Offline assistant knowledge base (Phase 4) ----
+   Answers are UI strings under kb.<id> in i18n-content.js; this only routes. */
+const ASSISTANT_KB = [
+  { id: "money", keywords: ["money", "debited", "deducted", "lost", "refund", "transaction", "utr"], href: "#help" },
+  { id: "otp", keywords: ["otp", "one time password", "code", "shared", "pin", "cvv"], href: "#help" },
+  { id: "kyc", keywords: ["kyc", "account blocked", "block", "pan", "aadhaar", "verify"], href: "#library" },
+  { id: "job", keywords: ["job", "part time", "part-time", "task", "work from home", "earn", "hiring", "salary"], href: "#library" },
+  { id: "investment", keywords: ["investment", "trading", "crypto", "returns", "profit", "stock", "tips", "telegram"], href: "#library" },
+  { id: "loan", keywords: ["loan", "interest", "emi", "blackmail", "contacts"], href: "#library" },
+  { id: "arrest", keywords: ["police", "cbi", "arrest", "parcel", "drugs", "court", "customs", "warrant"], href: "#library" },
+  { id: "sextortion", keywords: ["blackmail", "photo", "video", "sextortion", "nude", "threat", "leak"], href: "#help" },
+  { id: "collect", keywords: ["collect request", "qr", "scan", "receive money", "payer"], href: "#library" },
+  { id: "hacked", keywords: ["hacked", "hack", "instagram", "whatsapp", "email", "account taken", "password changed"], href: "#help" },
+  { id: "sim", keywords: ["sim", "stolen phone", "no service", "imei", "lost phone"], href: "#help" },
+  { id: "support", keywords: ["customer care", "support", "anydesk", "screen share", "remote", "helpline"], href: "#library" },
+  { id: "deepfake", keywords: ["deepfake", "voice", "clone", "ai call", "video call", "face"], href: "#library" },
+  { id: "password", keywords: ["password", "2fa", "two factor", "passphrase", "manager"], href: "#passwords" },
+  { id: "phishing", keywords: ["link", "phishing", "sms link", "clicked", "website", "domain"], href: "#decoder" },
+  { id: "report", keywords: ["report", "complaint", "helpline", "1930", "police", "where", "portal"], href: "#help" },
+  { id: "fallback", keywords: [], href: "#help" }
+];

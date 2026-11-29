@@ -51,7 +51,7 @@ mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/assets"
 echo "== 1/6 bundle web assets =="
 # Keep assets flat: aapt2 on Windows writes subdirectory separators as '\\',
 # which Android's asset manager cannot open. Flat files stay portable.
-cp ../index.html ../styles.css ../data.js ../i18n.js ../app.js "$OUT/assets/"
+cp ../index.html ../styles.css ../data.js ../i18n.js ../i18n-content.js ../app.js "$OUT/assets/"
 
 echo "== 2/6 compile java =="
 "$JAVAC" --release 11 -Xlint:-options \

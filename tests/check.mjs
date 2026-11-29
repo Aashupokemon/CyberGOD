@@ -169,6 +169,17 @@ ok("fonts: every face resolves locally", referenced > 0 && missingFonts.length =
 ok("csp: self-only fonts and no network", csp.includes("font-src 'self'") && csp.includes("connect-src 'none'")
   && !csp.includes("https:") && !csp.includes("*"), csp);
 
+/* ---- 12. your rights: liability, escalation, Ombudsman ---- */
+ok("rights: section and nav entry present", html.includes('id="rights"') && html.includes('href="#rights"'));
+const rtKeys = [...htmlKeys].filter((k) => k.startsWith("rt."));
+ok("rights: full ladder is translated", rtKeys.length >= 35 && rtKeys.every((k) => en[k] && hi[k]), `${rtKeys.length} keys`);
+ok("rights: liability tiers present", /₹5,000/.test(en["rt.tab.r2b"]) && /₹10,000/.test(en["rt.tab.r2b"])
+  && /₹25,000/.test(en["rt.tab.r2b"]) && /₹5,000/.test(hi["rt.tab.r2b"]));
+ok("rights: cites the circular and the 2026 scheme", /DBR\.No\.Leg\.BC\.78/.test(html)
+  && /Ombudsman Scheme, 2026/.test(html) && /cms\.rbi\.org\.in/.test(html));
+ok("rights: says it is not legal advice", /not legal advice/.test(en["rt.disclaimer"])
+  && /कानूनी सलाह नहीं/.test(hi["rt.disclaimer"]));
+
 /* ---- report ---- */
 const total = checked.length + failures.length;
 if (failures.length) {

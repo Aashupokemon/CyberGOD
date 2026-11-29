@@ -38,6 +38,10 @@ Two ways to use it:
 
 Start a 60-minute countdown and mark each step as you actually do it — call 1930, tell the bank, file on the portal, send the written complaint. Every mark gets a local 24-hour timestamp and its offset from the start, the clock survives a reload, and the whole record can be copied or downloaded as a text file to paste into a complaint or email. Steps taken after the hour still record, with their real elapsed time.
 
+### ⚖️ Your rights
+
+The written escalation most people never reach. Zero-liability conditions from RBI's unauthorised-transaction circular — report within **3 working days**, the bank shadow-credits within **10**, and the burden of proof sits on the bank — plus the capped-liability table if you report later (₹5,000 / ₹10,000 / ₹25,000 by account type) and the exception nobody mentions: sharing an OTP or installing a remote-access app is treated as your negligence. Then the ladder in order: bank fraud line → grievance redressal and the Principal Nodal Officer → RBI Ombudsman (after 30 days of silence or an unsatisfactory reply, and within 90 days) → Appellate Authority (30 days after an award). Cited to the 2017 circular and the RB-IOS 2026 scheme, and labelled as general information, not legal advice.
+
 ### 🚨 Emergency help flows
 Eight "what happened?" scenarios — money debited, OTP shared, KYC/account blocked, job or task scam, investment scam, loan-app blackmail, sextortion, account hacked. Each gives the order to act in, what to keep ready as evidence, and a **ready-to-send complaint draft** you can copy or download.
 
@@ -105,11 +109,11 @@ Pre-filled GitHub issue links for reporting a scam pattern or correcting content
 
 | | |
 |---|---|
-| Package | `com.cybershield.app` · version 1.4 (versionCode 5) |
-| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (422 KB) |
+| Package | `com.cybershield.app` · version 1.5 (versionCode 6) |
+| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (430 KB) |
 | Requires | Android 7.0+ (API 24), targetSdk 35 |
 | Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
-| SHA-256 | `545ec36371a3554aaea796ae598c2fc929c64e1aaa02615d451643cf88985764` |
+| SHA-256 | `0e6ee6d71dfdd056747f9cada96a16f89f4063b6ce3bef89dd9c2e677b74b74c` |
 
 **Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
 
@@ -127,7 +131,7 @@ Because the APK bundles the site assets, rebuilding it is how a site change reac
 bun tests/check.mjs
 ```
 
-37 dependency-free checks: English/Hindi key parity (467 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, and the presence of each phase's UI and the golden-hour clock.
+42 dependency-free checks: English/Hindi key parity (550 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, the presence of each phase's UI, the golden-hour clock, self-hosted fonts with a self-only CSP, and the rights ladder including its liability figures and disclaimer.
 
 ## Run it locally
 

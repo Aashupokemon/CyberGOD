@@ -795,7 +795,7 @@ html[lang="hi"] .finding-sev{text-transform:none;letter-spacing:.01em}
 .com-note{grid-column:1/-1;margin:0}
 @media (max-width:900px){.community{grid-template-columns:1fr}.com-actions{justify-content:flex-start}}
 /* --- golden hour act-now clock --- */
-.help-cta{margin-top:14px}
+.help-cta{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
 .gh{margin-top:22px;padding:26px 30px;
   background:linear-gradient(150deg,rgba(244,63,94,.12),rgba(251,146,60,.07));
   border-color:rgba(244,63,94,.3)}
@@ -836,4 +836,52 @@ html[lang="hi"] .finding-sev{text-transform:none;letter-spacing:.01em}
   .gh{padding:20px 18px}
   .gh-clock{font-size:2.3rem}
   .gh-actions .btn{flex:1;justify-content:center}
+}
+/* --- your rights: liability, escalation ladder, Ombudsman --- */
+.rights-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:16px}
+.rights-card{padding:24px 26px}
+.rights-card h3{font-size:1.05rem;margin:0 0 12px}
+.rights-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.rights-list li{position:relative;padding-left:22px;font-size:.9rem;line-height:1.6;color:var(--ink-dim)}
+.rights-list li::before{content:"✓";position:absolute;left:0;top:0;color:var(--lime);font-weight:800}
+.rights-warn{border-color:rgba(251,191,36,.34);background:linear-gradient(170deg,rgba(251,191,36,.1),rgba(251,191,36,.03))}
+.rights-warn p{margin:0;font-size:.9rem;line-height:1.65;color:var(--ink-dim)}
+.rights-table{padding:24px 26px;margin-bottom:22px}
+.rights-table h3{font-size:1.05rem;margin:0 0 14px}
+.rights-scroll{overflow-x:auto}
+.rights-table table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:520px}
+.rights-table th,.rights-table td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:top;line-height:1.55}
+.rights-table thead th{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.rights-table tbody th{font-weight:700;color:var(--ink);white-space:nowrap}
+.rights-table td{color:var(--ink-dim)}
+.rights-table tr:last-child th,.rights-table tr:last-child td{border-bottom:none}
+.rights-table .rt-zero{color:#bef264;font-weight:700}
+.rights-footnote{margin:14px 0 0}
+.rights-ladder-title{font-size:1.1rem;margin:0 0 14px}
+.rights-ladder{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:12px}
+.rights-rung{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:20px 22px;align-items:start}
+.rl-num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.92rem;
+  background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#080b14}
+.rights-rung h4{font-size:.98rem;margin:2px 0 7px}
+.rights-rung p{margin:0;font-size:.88rem;line-height:1.6;color:var(--ink-dim)}
+.rights-rung .rl-meta{margin-top:8px;font-size:.82rem;color:#c4b5fd;font-weight:600}
+.rights-rung .rl-links{margin-top:8px;font-size:.82rem;color:var(--ink-dim)}
+.rights-rung .rl-links a{color:#93c5fd;text-decoration:underline;text-underline-offset:2px}
+.rights-deadlines{padding:24px 26px;margin-bottom:18px}
+.rights-deadlines h3{font-size:1.05rem;margin:0 0 16px}
+.dl-chips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.dl-chips li{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--line-2);background:rgba(0,0,0,.22)}
+.dl-chips strong{font-family:var(--display);font-size:1.65rem;line-height:1;color:#fff}
+.dl-chips span{font-size:.78rem;line-height:1.4;color:var(--muted)}
+.rights-note{margin:0 0 12px;padding:12px 16px;border-radius:12px;font-size:.86rem;line-height:1.6;
+  border:1px solid rgba(34,211,238,.32);background:rgba(34,211,238,.08);color:#a5f3fc}
+.rights-disclaimer{margin:0;font-size:.78rem;line-height:1.65;color:var(--muted);max-width:85ch}
+html[lang="hi"] .rights-list li,html[lang="hi"] .rights-rung p,html[lang="hi"] .rights-warn p,
+html[lang="hi"] .rights-table td,html[lang="hi"] .rights-note,html[lang="hi"] .rights-disclaimer{line-height:1.8}
+@media (max-width:860px){
+  .rights-grid{grid-template-columns:1fr}
+  .rights-card,.rights-table,.rights-deadlines{padding:20px 18px}
+  .rights-rung{padding:16px 18px;gap:12px}
+  .rl-num{width:28px;height:28px;font-size:.82rem}
 }

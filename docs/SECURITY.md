@@ -1,6 +1,6 @@
 # Security review — CyberShield
 
-Reviewed against the shipped build: website and Android `1.4` (versionCode 5).
+Reviewed against the shipped build: website and Android `1.5` (versionCode 6).
 This is a static awareness guide, not a service, so the review focuses on
 **what runs where**, **what leaves the device**, and **what an attacker could
 turn against a visitor**.
@@ -103,7 +103,7 @@ there is no prompt.
 ## Re-running this review
 
 ```bash
-bun tests/check.mjs          # 37 checks: i18n parity, anchors, encoding rules, phases, vendored fonts, CSP
+bun tests/check.mjs          # 42 checks: i18n parity, anchors, encoding rules, phases, vendored fonts, CSP, rights
 ```
 
 Manual steps used for the release:

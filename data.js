@@ -484,3 +484,4 @@ const SHARE_TIPS = [
     body: "No genuine employer asks for a joining fee, deposit or 'task investment'.\nIf you must pay to start earning, it is not a job."
   }
 ];
+

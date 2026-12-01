@@ -626,11 +626,7 @@
         b.type = "button";
         b.className = "sample-btn";
         b.textContent = T("decoder.example", { n: i + 1 });
-        b.addEventListener("click", () => {
-          input.value = sample;
-          input.focus();
-          analyze();
-        });
+        b.addEventListener("click", () => fill(sample));
         samples.appendChild(b);
       });
     }
@@ -711,6 +707,12 @@
         </div>`;
     }
 
+    function fill(text, focus) {
+      input.value = text;
+      if (focus !== false) input.focus();
+      analyze();
+    }
+
     btn.addEventListener("click", analyze);
     clear.addEventListener("click", () => {
       input.value = "";
@@ -727,6 +729,8 @@
     });
 
     buildSamples();
+
+    return { fill };
   }
 
   /* ---------------------------------------------------------------- */
@@ -1779,6 +1783,49 @@
   }
 
   /* ---------------------------------------------------------------- */
+  /* PWA: offline shell, install, and the share target                  */
+  /* ---------------------------------------------------------------- */
+  /* The page scrolls the window, not body, so jump with window.scrollTo and an
+     explicit offset instead of scrollIntoView (which targets the wrong box). */
+  function jumpTo(el, offset) {
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - (offset == null ? 70 : offset);
+    try { window.scrollTo({ top, behavior: "instant" }); }
+    catch (err) { window.scrollTo(0, top); }
+  }
+
+  function initPWA() {
+    if (!("serviceWorker" in navigator)) return;
+    // The APK loads over file://, where service workers are not allowed.
+    const host = location.hostname;
+    const secure = location.protocol === "https:" || host === "127.0.0.1" || host === "localhost";
+    if (!secure) return;
+
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+
+  function initSharedMessage(decoder) {
+    const params = new URLSearchParams(location.search);
+    const parts = ["title", "text", "url"]
+      .map((key) => (params.get(key) || "").trim())
+      .filter((value, index, all) => value && all.indexOf(value) === index);
+    if (!parts.length) return;
+
+    // A share sends the SMS body in `text`; keep any URL below it, because a
+    // phishing link in the message is itself a red flag worth checking.
+    decoder.fill(parts.join("\n"), false);
+
+    setTimeout(() => jumpTo($("#decoder")), 80);
+    toast(T("pwa.shared"));
+
+    // Clean the URL so a reload does not re-run the share and the message does
+    // not sit in the address bar or the history entry.
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
+
+  /* ---------------------------------------------------------------- */
   function boot() {
     document.documentElement.lang = lang;
     applyStaticText(lang);
@@ -1790,7 +1837,7 @@
     initScan();
     initLibrary();
     initQuiz();
-    initDecoder();
+    const decoder = initDecoder();
     initToolkit();
     initPassword();
     initLearn();
@@ -1798,10 +1845,12 @@
     initCommunity();
     initShare();
     initLangSwitch();
+    initSharedMessage(decoder);
+    initPWA();
 
     if (location.hash) {
       const target = $(location.hash);
-      if (target) setTimeout(() => target.scrollIntoView({ behavior: "auto", block: "start" }), 60);
+      if (target) setTimeout(() => jumpTo(target), 60);
     }
   }
 

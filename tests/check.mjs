@@ -180,6 +180,28 @@ ok("rights: cites the circular and the 2026 scheme", /DBR\.No\.Leg\.BC\.78/.test
 ok("rights: says it is not legal advice", /not legal advice/.test(en["rt.disclaimer"])
   && /कानूनी सलाह नहीं/.test(hi["rt.disclaimer"]));
 
+/* ---- 13. PWA: installable shell, offline cache, share target ---- */
+const manifest = JSON.parse(read("manifest.json"));
+const sw = read("sw.js");
+const appSrc = read("app.js");
+ok("pwa: manifest is installable", Boolean(manifest.name && manifest.short_name && manifest.start_url
+  && manifest.scope && manifest.display === "standalone" && manifest.background_color && manifest.theme_color));
+ok("pwa: every declared icon exists", manifest.icons.every((i) => fs.existsSync(path.join(root, i.src))));
+ok("pwa: icons are real PNGs", manifest.icons.every((i) => {
+  const bytes = fs.readFileSync(path.join(root, i.src));
+  return bytes[0] === 0x89 && bytes.slice(1, 4).toString() === "PNG";
+}));
+ok("pwa: share target is same-origin GET", manifest.share_target.method === "GET"
+  && manifest.share_target.action.startsWith("./") && manifest.share_target.params.text === "text");
+ok("pwa: manifest is linked from the page", /rel="manifest" href="manifest\.json"/.test(html));
+ok("pwa: service worker precaches shell and fonts", /addAll\(PRECACHE\)/.test(sw)
+  && /"\.\/app\.js"/.test(sw) && /fonts\/TuG7UUFz/.test(sw) && /request\.mode === "navigate"/.test(sw));
+ok("pwa: offline navigation falls back to the shell", /caches\.match\("\.\/index\.html"\)/.test(sw));
+ok("pwa: registration skips file://", /serviceWorker\.register\("sw\.js"\)/.test(appSrc)
+  && /location\.protocol === "https:"/.test(appSrc));
+ok("pwa: share params reach the checker", /\["title", "text", "url"\]/.test(appSrc)
+  && /decoder\.fill\(/.test(appSrc) && /history\.replaceState/.test(appSrc));
+
 /* ---- report ---- */
 const total = checked.length + failures.length;
 if (failures.length) {

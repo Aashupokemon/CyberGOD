@@ -1,6 +1,6 @@
 # Security review — CyberShield
 
-Reviewed against the shipped build: website and Android `1.5` (versionCode 6).
+Reviewed against the shipped build: website and Android `1.6` (versionCode 7).
 This is a static awareness guide, not a service, so the review focuses on
 **what runs where**, **what leaves the device**, and **what an attacker could
 turn against a visitor**.
@@ -12,6 +12,7 @@ turn against a visitor**.
 | Website | Static HTML/CSS/JS served by GitHub Pages | None — fonts are vendored, all requests are same-origin |
 | Android app | WebView loading bundled `assets/` over `file://` | None — the APK has no `INTERNET` permission |
 | Shared code | `data.js`, `i18n.js`, `i18n-content.js`, `app.js` | No `fetch`, `XMLHttpRequest`, `sendBeacon` or WebSocket |
+| Service worker | `sw.js` precaches the shell and fonts; network-first pages, cache-first assets | Same-origin only; it never caches a cross-origin response |
 
 ## What is stored, and where
 
@@ -103,7 +104,7 @@ there is no prompt.
 ## Re-running this review
 
 ```bash
-bun tests/check.mjs          # 42 checks: i18n parity, anchors, encoding rules, phases, vendored fonts, CSP, rights
+bun tests/check.mjs          # 51 checks: i18n parity, anchors, encoding rules, phases, vendored fonts, CSP, rights
 ```
 
 Manual steps used for the release:
@@ -112,8 +113,10 @@ Manual steps used for the release:
    request in the network panel is same-origin (no `fonts.googleapis.com`/`gstatic`).
 2. Load `file:///android_asset/index.html` inside the APK and confirm the app still renders
    and scripts execute under CSP (CSP applies to `file://` too).
-3. Confirm the APK has no `INTERNET` permission: `aapt2 dump permissions android/CyberShield.apk`.
-4. Confirm the signature and certificate: `apksigner verify --print-certs`.
+3. Turn the local server off and reload the installed PWA: it must still render from the
+   service-worker cache (13 sections, fonts included), then restart the server.
+4. Confirm the APK has no `INTERNET` permission: `aapt2 dump permissions android/CyberShield.apk`.
+5. Confirm the signature and certificate: `apksigner verify --print-certs`.
 
 ## Reporting a problem
 

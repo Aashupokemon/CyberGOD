@@ -689,3 +689,10 @@ Object.assign(UI_TEXT.en, {
 Object.assign(UI_TEXT.hi, {
   "rt.jump": "⚖️ बैंक पर आपका हक़"
 });
+/* ---- PWA share target ---- */
+Object.assign(UI_TEXT.en, {
+  "pwa.shared": "Shared message loaded into the checker."
+});
+Object.assign(UI_TEXT.hi, {
+  "pwa.shared": "साझा किया संदेश जाँच में खुल गया।"
+});

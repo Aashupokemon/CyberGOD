@@ -42,6 +42,10 @@ Start a 60-minute countdown and mark each step as you actually do it — call 19
 
 The written escalation most people never reach. Zero-liability conditions from RBI's unauthorised-transaction circular — report within **3 working days**, the bank shadow-credits within **10**, and the burden of proof sits on the bank — plus the capped-liability table if you report later (₹5,000 / ₹10,000 / ₹25,000 by account type) and the exception nobody mentions: sharing an OTP or installing a remote-access app is treated as your negligence. Then the ladder in order: bank fraud line → grievance redressal and the Principal Nodal Officer → RBI Ombudsman (after 30 days of silence or an unsatisfactory reply, and within 90 days) → Appellate Authority (30 days after an award). Cited to the 2017 circular and the RB-IOS 2026 scheme, and labelled as general information, not legal advice.
 
+### 📲 Installable PWA, with a share target
+
+The site is a real app without a store: a web manifest, maskable icons and a service worker that precaches the shell, the three font families and the icons, so it opens and works with no connection at all. Add it to the Android home screen from Chrome and it launches standalone. **Share target:** share a suspicious SMS straight from Messages (or any app) and the message checker opens pre-filled with the text and the link, already scored — the fastest path from "what is this?" to an answer. Over `file://` (the APK) the service worker is skipped automatically.
+
 ### 🚨 Emergency help flows
 Eight "what happened?" scenarios — money debited, OTP shared, KYC/account blocked, job or task scam, investment scam, loan-app blackmail, sextortion, account hacked. Each gives the order to act in, what to keep ready as evidence, and a **ready-to-send complaint draft** you can copy or download.
 
@@ -109,11 +113,11 @@ Pre-filled GitHub issue links for reporting a scam pattern or correcting content
 
 | | |
 |---|---|
-| Package | `com.cybershield.app` · version 1.5 (versionCode 6) |
-| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (430 KB) |
+| Package | `com.cybershield.app` · version 1.6 (versionCode 7) |
+| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (466 KB) |
 | Requires | Android 7.0+ (API 24), targetSdk 35 |
 | Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
-| SHA-256 | `0e6ee6d71dfdd056747f9cada96a16f89f4063b6ce3bef89dd9c2e677b74b74c` |
+| SHA-256 | `e7037791f78044658a8189e910c47a440f4478ec1b01304ec2ec1630ed329e0c` |
 
 **Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
 
@@ -131,7 +135,7 @@ Because the APK bundles the site assets, rebuilding it is how a site change reac
 bun tests/check.mjs
 ```
 
-42 dependency-free checks: English/Hindi key parity (550 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, the presence of each phase's UI, the golden-hour clock, self-hosted fonts with a self-only CSP, and the rights ladder including its liability figures and disclaimer.
+51 dependency-free checks: English/Hindi key parity (550 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, the presence of each phase's UI, the golden-hour clock, self-hosted fonts with a self-only CSP, the rights ladder including its liability figures and disclaimer, and the PWA pieces (installable manifest, PNG icons, precache list, offline navigation fallback, https-only registration, share-target wiring).
 
 ## Run it locally
 
@@ -139,7 +143,7 @@ bun tests/check.mjs
 bun serve.ts            # http://127.0.0.1:4321
 ```
 
-No build step, no dependencies, no framework. The site is five files served statically: `index.html`, `styles.css`, `data.js`, `i18n.js`, `app.js`.
+No build step, no dependencies, no framework. The site is static files served as-is: `index.html`, `styles.css`, `fonts.css` + `fonts/`, `data.js`, `i18n.js`, `i18n-content.js`, `app.js`, and for the PWA `manifest.json`, `sw.js` and three icons. Service workers need http(s) — the local server qualifies, `file://` does not, which is why the APK skips registration.
 
 > If `PORT` is set in your environment it wins — use `PORT=4321 bun serve.ts`.
 
@@ -192,7 +196,10 @@ i18n.js         Hindi overlay keyed by the same ids + UI string dictionary
 app.js          rendering, storage, quiz logic, canvas cards, checker, scan, lab, paths, assistant
 fonts/          vendored woff2 files: Plus Jakarta Sans, Space Grotesk, Noto Sans Devanagari
 fonts.css       generated @font-face rules pointing into fonts/ — no Google Fonts at runtime
-tools/          fetch-fonts.mjs — re-vendors the fonts and rewrites fonts.css
+tools/          fetch-fonts.mjs (re-vendors fonts) · make-icons.mjs (generates the PNG icons)
+manifest.json   PWA manifest: standalone display, maskable icons, GET share target
+sw.js           service worker: precache shell + fonts, network-first pages, cache-first assets
+icon-*.png      192/512 app icons and a maskable 512, generated by tools/make-icons.mjs
 serve.ts        40-line Bun static server for local use
 tests/          bun tests/check.mjs — content and translation checks
 docs/           SECURITY.md — security review and known gaps
@@ -230,4 +237,4 @@ Issues and pull requests are welcome — especially new scam scripts seen in the
 
 Shipped: the bilingual site (help flows, golden hour, 16-crime library with categories, quiz, message checker, password lab, toolkit, learning paths, dashboard, response kit, offline assistant, cards), the Android app with the on-device scanner, and the release/test/signing tooling above.
 
-Candidates next, in rough order of value: self-host the fonts so the "nothing leaves your device" claim is literally true, make the site an installable PWA with an Android share target (share an SMS straight into the checker), a golden-hour act-now timer, and a Play-compatible edition without `QUERY_ALL_PACKAGES`. The site deliberately still has no model, no backend and no tracking.
+Candidates next, in rough order of value: a Play-compatible edition without `QUERY_ALL_PACKAGES`, a Hindi-first content pass reviewed by a native speaker, and keeping the helpline/liability facts current as RBI revises its circulars. The site deliberately still has no model, no backend and no tracking.

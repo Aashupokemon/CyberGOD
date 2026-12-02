@@ -272,6 +272,27 @@ const installKeys = Object.keys(en).filter((k) => k.startsWith("install."));
 ok("install: every string is bilingual", installKeys.length >= 11 && installKeys.every((k) => en[k] && hi[k]),
   installKeys.filter((k) => !hi[k]).join(", "));
 
+/* ---- 17. link previews: canonical, Open Graph, Twitter, share image ---- */
+const head = html.slice(0, html.indexOf("</head>"));
+const ogTag = (property) => (head.match(new RegExp(`property="${property}" content="([^"]+)"`)) || [])[1];
+const twTag = (name) => (head.match(new RegExp(`name="${name}" content="([^"]+)"`)) || [])[1];
+const canonical = (head.match(/rel="canonical" href="([^"]+)"/) || [])[1];
+const SITE = "https://aashupokemon.github.io/CyberGOD/";
+ok("og: canonical and og:url agree", canonical === SITE && ogTag("og:url") === SITE,
+  `${canonical} / ${ogTag("og:url")}`);
+ok("og: title, description and type are set", Boolean(ogTag("og:title") && ogTag("og:description"))
+  && ogTag("og:type") === "website");
+ok("og: image is absolute, with its declared size", ogTag("og:image") === `${SITE}og-image.png`
+  && ogTag("og:image:width") === "1200" && ogTag("og:image:height") === "630");
+ok("og: twitter uses a large summary card", twTag("twitter:card") === "summary_large_image"
+  && twTag("twitter:image") === ogTag("og:image"));
+const ogPng = fs.readFileSync(path.join(root, "og-image.png"));
+const ogReal = ogPng[0] === 0x89 && ogPng.slice(1, 4).toString() === "PNG"
+  ? [ogPng.readUInt32BE(16), ogPng.readUInt32BE(20)] : [0, 0];
+ok("og: the share image really is 1200×630", ogReal[0] === 1200 && ogReal[1] === 630,
+  `${ogReal[0]}×${ogReal[1]}`);
+ok("og: the image has a committed source", fs.existsSync(path.join(root, "tools/og-card.html")));
+
 /* ---- report ---- */
 const total = checked.length + failures.length;
 if (failures.length) {

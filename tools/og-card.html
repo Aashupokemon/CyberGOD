@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CyberShield — share image source (1200×630)</title>
+<!--
+  The social preview card. Open this file at exactly 1200×630 and screenshot
+  the viewport: that PNG is og-image.png in the project root. It is a separate
+  document on purpose — it borrows the site's fonts and palette but shares no
+  layout with the page, so nothing in index.html has to change.
+-->
+<link rel="stylesheet" href="../fonts.css" />
+<style>
+  :root{
+    --bg:#070b16; --ink:#eaf0ff; --dim:#aab6d6; --line:rgba(255,255,255,.1);
+    --violet:#8b5cf6; --indigo:#6366f1; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:630px;overflow:hidden}
+  body{
+    width:1200px;height:630px;background:var(--bg);color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;position:relative;
+  }
+  .glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+  .g1{width:620px;height:620px;right:-160px;top:-220px;background:radial-gradient(circle,#8b5cf6,transparent 65%)}
+  .g2{width:520px;height:520px;left:-180px;bottom:-240px;background:radial-gradient(circle,#22d3ee,transparent 65%);opacity:.32}
+  .grid{
+    position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(circle at 30% 40%,#000 35%,transparent 78%);
+  }
+  .card{position:relative;height:100%;padding:62px 68px;display:flex;flex-direction:column;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:18px}
+  .brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 14px 34px rgba(139,92,246,.4)}
+  .brand-name{font-family:"Space Grotesk",sans-serif;font-size:31px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .brand-tag{font-size:16px;color:var(--dim);letter-spacing:.04em;margin-top:2px}
+  .hero{display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:center;margin-top:8px}
+  h1{
+    font-family:"Space Grotesk",sans-serif;font-size:78px;line-height:.98;letter-spacing:-.035em;
+    margin:0 0 22px;font-weight:700;max-width:760px;
+  }
+  h1 .grad{background:linear-gradient(120deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:25px;line-height:1.42;color:var(--dim);margin:0;max-width:700px}
+  .lead b{color:var(--ink);font-weight:700}
+  .mark{width:300px;height:300px;border-radius:44px;box-shadow:0 40px 90px -20px rgba(34,211,238,.35)}
+  .foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .chip{
+    display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);
+    background:rgba(255,255,255,.055);border-radius:999px;padding:11px 20px;
+    font-size:19px;font-weight:600;color:var(--ink);
+  }
+  .chip.danger{background:linear-gradient(135deg,#fb7185,#e11d48);border-color:transparent;color:#fff}
+  .chip .hi{font-family:"Noto Sans Devanagari","Plus Jakarta Sans",sans-serif}
+  .spacer{flex:1}
+  .host{font-size:17px;color:#7f8dae;letter-spacing:.02em}
+</style>
+</head>
+<body>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="grid"></div>
+
+  <div class="card">
+    <div class="brand">
+      <img src="../icon-192.png" alt="" />
+      <div>
+        <div class="brand-name">CyberShield</div>
+        <div class="brand-tag" style="font-family:'Noto Sans Devanagari','Plus Jakarta Sans',sans-serif">साइबर सुरक्षा, आसान भाषा में</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div>
+        <h1>Beat the scam <span class="grad">before it beats you.</span></h1>
+        <p class="lead">A free cyber-fraud guide in <b>English and Hindi</b>: check a suspicious message, learn the golden-hour steps, and know what the bank owes you.</p>
+      </div>
+      <img class="mark" src="../icon-512.png" alt="" />
+    </div>
+
+    <div class="foot">
+      <span class="chip danger">📞 1930</span>
+      <span class="chip">cybercrime.gov.in</span>
+      <span class="chip">⚡ Works offline</span>
+      <span class="chip hi">हिंदी + English</span>
+      <span class="spacer"></span>
+      <span class="host">aashupokemon.github.io/CyberGOD</span>
+    </div>
+  </div>
+</body>
+</html>

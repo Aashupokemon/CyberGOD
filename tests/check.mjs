@@ -306,6 +306,26 @@ ok("og: the regenerate script exists and is documented in the card",
   fs.existsSync(path.join(root, "tools/make-og.sh"))
   && /make-og\.sh/.test(fs.readFileSync(path.join(root, "tools/og-card.html"), "utf8")));
 
+/* ---- 18. emergency panel: one tap from any scroll position ---- */
+const epHtml = (html.match(/<button class="ep-fab"[\s\S]*?<div class="update"/) || [])[0] || "";
+const appJs = read("app.js");
+ok("emergency: a fixed button opens a modal sheet", /id="epOpen"/.test(epHtml)
+  && /aria-controls="epSheet"/.test(epHtml)
+  && /id="epSheet" role="dialog" aria-modal="true"/.test(epHtml));
+ok("emergency: the sheet dials 1930 and links the portal", /href="tel:1930"/.test(epHtml)
+  && /href="https:\/\/cybercrime\.gov\.in" target="_blank" rel="noopener"/.test(epHtml));
+ok("emergency: the freeze script is shown and copyable",
+  /id="epScript"[^>]*data-i18n="ep.freezeScript"/.test(epHtml)
+  && /id="epCopy"/.test(epHtml) && /copyText\(text\)/.test(appJs));
+ok("emergency: button and sheet are position:fixed",
+  /\.ep-fab\{[\s\S]*?position:fixed/.test(css) && /\.ep-wrap\{position:fixed/.test(css));
+const epKeys = Object.keys(en).filter((k) => k.startsWith("ep."));
+ok("emergency: every string exists in both languages", epKeys.length >= 18
+  && epKeys.every((k) => typeof hi[k] === "string" && hi[k] !== en[k]), `${epKeys.length} keys`);
+ok("emergency: Escape closes it, focus is trapped, boot wires it",
+  /event\.key === "Escape"/.test(appJs) && /event\.key !== "Tab"/.test(appJs)
+  && /initEmergency\(\);/.test(appJs));
+
 /* ---- report ---- */
 const total = checked.length + failures.length;
 if (failures.length) {

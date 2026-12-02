@@ -2002,6 +2002,94 @@
   }
 
   /* ---------------------------------------------------------------- */
+  /**
+   * The emergency panel: a fixed button that opens the three things worth
+   * doing in the first hour. The golden-hour section is better written but it
+   * is two sections down; this is the version that is one tap from anywhere.
+   */
+  function initEmergency() {
+    const fab = $("#epOpen");
+    const wrap = $("#epWrap");
+    const sheet = $("#epSheet");
+    const scrim = $("#epScrim");
+    const closeBtn = $("#epClose");
+    const copyBtn = $("#epCopy");
+    const golden = $("#epGolden");
+    if (!fab || !wrap || !sheet) return;
+
+    let lastFocus = null;
+    let openedAt = 0;
+    const focusables = () => $$('a[href], button:not([disabled])', sheet).filter((el) => !el.hidden);
+
+    function open() {
+      lastFocus = document.activeElement;
+      openedAt = Date.now();
+      wrap.hidden = false;
+      document.body.classList.add("ep-open");
+      fab.setAttribute("aria-expanded", "true");
+      const first = focusables()[0];
+      (first || sheet).focus();
+    }
+
+    function close() {
+      if (wrap.hidden) return;
+      wrap.hidden = true;
+      document.body.classList.remove("ep-open");
+      fab.setAttribute("aria-expanded", "false");
+      // If the panel was opened without a real click (a programmatic open, or a
+      // share target), activeElement is <body> and focusing it does nothing —
+      // put focus back on the button that owns the panel instead.
+      const back = lastFocus && lastFocus !== document.body && typeof lastFocus.focus === "function"
+        ? lastFocus : fab;
+      back.focus();
+    }
+
+    fab.addEventListener("click", open);
+    if (closeBtn) closeBtn.addEventListener("click", close);
+    // A tap that opens the panel must not immediately dismiss it: the scrim
+    // appears under the finger, and synthetic clicks re-hit-test at that point.
+    if (scrim) scrim.addEventListener("click", () => {
+      if (Date.now() - openedAt < 400) return;
+      close();
+    });
+    // The golden-hour link stays a real anchor: close first so the scroll lock
+    // is gone by the time the browser jumps to the section.
+    if (golden) golden.addEventListener("click", () => { if (!wrap.hidden) close(); });
+
+    document.addEventListener("keydown", (event) => {
+      if (wrap.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        const script = $("#epScript");
+        const text = script ? script.textContent.trim() : "";
+        if (!text) return;
+        copyText(text).then(
+          () => toast(T("ep.copied")),
+          () => toast(T("ep.copyFail"))
+        );
+      });
+    }
+  }
+
   function boot() {
     document.documentElement.lang = lang;
     applyStaticText(lang);
@@ -2025,6 +2113,7 @@
     initSharedMessage(decoder);
     initPWA();
     initInstall();
+    initEmergency();
 
     if (location.hash) {
       const target = $(location.hash);

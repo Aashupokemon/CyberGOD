@@ -655,6 +655,44 @@
   <div id="dialogBody"></div>
 </dialog>
 
+<!-- Emergency panel: one tap from any scroll position to the three things
+     that still work in the first hour. Fixed, so it is never two sections away. -->
+<button class="ep-fab" id="epOpen" type="button" aria-haspopup="dialog" aria-controls="epSheet"
+        aria-expanded="false" data-i18n-aria="ep.fabAria">
+  <span aria-hidden="true">🚨</span> <span data-i18n="ep.open">Money gone?</span>
+</button>
+
+<div class="ep-wrap" id="epWrap" hidden>
+  <div class="ep-scrim" id="epScrim"></div>
+  <div class="ep-sheet" id="epSheet" role="dialog" aria-modal="true" aria-labelledby="epTitle" tabindex="-1">
+    <button class="ep-close" type="button" id="epClose" data-i18n-aria="ep.close">✕</button>
+    <h2 id="epTitle" data-i18n="ep.title">Money just left your account?</h2>
+    <p class="ep-sub" data-i18n="ep.sub">Three things, in this order. The first hour is when a freeze still works.</p>
+
+    <ol class="ep-steps">
+      <li>
+        <h3 data-i18n="ep.callTitle">1 · Call 1930</h3>
+        <a class="btn btn-danger ep-action" href="tel:1930" data-i18n="ep.call">📞 Call 1930 now</a>
+        <p class="ep-note" data-i18n="ep.callNote">The national cyber-fraud helpline. Say “unauthorised transaction today” and write down the acknowledgement number.</p>
+      </li>
+      <li>
+        <h3 data-i18n="ep.freezeTitle">2 · Freeze the card</h3>
+        <p class="ep-note" data-i18n="ep.freezeNote">Call the 24×7 number printed on your card or listed in the bank app, then read this out:</p>
+        <blockquote class="ep-script" id="epScript" data-i18n="ep.freezeScript">“My card or UPI was used fraudulently today. Block the card and UPI right now, stop further debits, and raise a dispute. Please give me the complaint reference number in writing.”</blockquote>
+        <button class="btn btn-ghost btn-sm" type="button" id="epCopy" data-i18n="ep.copy">Copy the script</button>
+      </li>
+      <li>
+        <h3 data-i18n="ep.portalTitle">3 · Report it</h3>
+        <a class="btn btn-ghost ep-action" href="https://cybercrime.gov.in" target="_blank" rel="noopener" data-i18n="ep.portal">Open cybercrime.gov.in ↗</a>
+        <p class="ep-note" data-i18n="ep.portalNote">Report financial fraud within 24 hours: upload the SMS, the screenshots and the UTR.</p>
+      </li>
+    </ol>
+
+    <p class="ep-keep" data-i18n="ep.keep">Keep the SMS, the UTR and every reference number — that is what a chargeback needs.</p>
+    <a class="ep-golden" href="#goldenHour" id="epGolden" data-i18n="ep.golden">Open the full golden-hour checklist →</a>
+  </div>
+</div>
+
 <div class="update" id="updateBar" role="status" aria-live="polite" hidden>
   <span data-i18n="update.text">A new version of CyberShield is ready.</span>
   <button class="btn btn-primary btn-sm" type="button" id="updateReload" data-i18n="update.reload">Reload</button>

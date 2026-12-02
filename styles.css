@@ -928,6 +928,64 @@ html[lang="hi"] .rights-table td,html[lang="hi"] .rights-note,html[lang="hi"] .r
 .install-steps ol{display:grid;gap:8px;margin:0;padding-left:20px;color:var(--ink-dim);font-size:.87rem;line-height:1.5}
 .install-steps li::marker{color:var(--cyan);font-weight:700}
 .install-steps[hidden]{display:none}
+
+/* --- emergency panel: fixed button + bottom sheet --- */
+/* Reachable from any scroll position, which the golden-hour section is not. */
+.ep-fab{
+  position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:115;
+  display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;
+  border:1px solid rgba(251,113,133,.55);background:linear-gradient(135deg,#e11d48,#fb7185);
+  color:#fff;font-family:var(--font);font-weight:700;font-size:.9rem;cursor:pointer;
+  box-shadow:0 16px 40px -14px rgba(225,29,72,.7);transition:transform .18s ease,box-shadow .18s ease;
+}
+.ep-fab:hover{transform:translateY(-2px);box-shadow:0 20px 46px -14px rgba(225,29,72,.85)}
+.ep-fab:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* The reload prompt and this button both live at the bottom edge. On narrow
+   screens the prompt is wide, so it moves above the button instead of being
+   pushed somewhere arbitrary; on wide screens they sit in different halves. */
+@media(max-width:900px){
+  body:has(.ep-fab) .update{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
+
+.ep-wrap{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.ep-wrap[hidden]{display:none}
+.ep-scrim{position:absolute;inset:0;background:rgba(3,6,14,.76);backdrop-filter:blur(5px)}
+.ep-sheet{
+  position:relative;width:min(660px,100%);max-height:88vh;overflow-y:auto;padding:28px 26px calc(22px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(170deg,#141b30,#0b1020);border:1px solid rgba(251,113,133,.4);
+  border-radius:24px 24px 0 0;box-shadow:0 -30px 70px -24px #000;animation:ep-up .22s ease;
+}
+.ep-sheet:focus{outline:none}
+.ep-sheet h2{font-size:clamp(1.35rem,4vw,1.8rem);margin:0 34px 6px 0}
+.ep-sub{color:var(--ink-dim);font-size:.92rem;margin:0 0 18px}
+.ep-close{
+  position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);
+  cursor:pointer;font-size:.9rem;line-height:1;
+}
+.ep-close:hover{background:rgba(255,255,255,.15)}
+.ep-steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.ep-steps li{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.ep-steps li:first-child{border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.08)}
+.ep-steps h3{font-size:1rem;margin:0 0 10px;color:var(--cyan)}
+.ep-steps li:first-child h3{color:#fda4af}
+.ep-action{width:100%}
+.ep-note{color:var(--ink-dim);font-size:.87rem;line-height:1.55;margin:10px 0 0}
+.ep-script{
+  margin:10px 0 12px;padding:12px 14px;border-left:3px solid var(--violet);border-radius:0 12px 12px 0;
+  background:rgba(139,92,246,.1);font-size:.9rem;line-height:1.6;color:var(--ink);
+}
+.ep-keep{margin:16px 0 8px;font-size:.85rem;color:var(--amber)}
+.ep-golden{display:inline-block;font-size:.88rem;font-weight:700;color:var(--cyan);padding:4px 0}
+.ep-golden:hover{text-decoration:underline}
+body.ep-open{overflow:hidden}
+@keyframes ep-up{from{transform:translateY(22px);opacity:.5}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.ep-sheet{animation:none}}
+@media(max-width:520px){
+  .ep-fab{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:11px 15px;font-size:.84rem}
+  .ep-sheet{padding:24px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0}
+  .ep-steps li{padding:14px 14px}
+}
 @media (max-width:900px){
   .install{grid-template-columns:1fr;gap:20px}
   .install-steps{min-width:0}

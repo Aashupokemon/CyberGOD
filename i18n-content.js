@@ -740,6 +740,50 @@ Object.assign(UI_TEXT.en, {
   "install.ios3": "Tap Add. CyberShield opens full-screen and works offline.",
   "install.iosNote": "iPhones only add web apps from Safari — Chrome and Firefox on iOS cannot."
 });
+
+/* Emergency panel: the three actions that still work in the first hour. */
+Object.assign(UI_TEXT.en, {
+  "ep.open": "Money gone?",
+  "ep.fabAria": "Emergency: money just left my account — open the 1930 steps",
+  "ep.title": "Money just left your account?",
+  "ep.sub": "Three things, in this order. The first hour is when a freeze still works.",
+  "ep.callTitle": "1 · Call 1930",
+  "ep.call": "📞 Call 1930 now",
+  "ep.callNote": "The national cyber-fraud helpline. Say “unauthorised transaction today” and write down the acknowledgement number.",
+  "ep.freezeTitle": "2 · Freeze the card",
+  "ep.freezeNote": "Call the 24×7 number printed on your card or listed in the bank app, then read this out:",
+  "ep.freezeScript": "“My card or UPI was used fraudulently today. Block the card and UPI right now, stop further debits, and raise a dispute. Please give me the complaint reference number in writing.”",
+  "ep.copy": "Copy the script",
+  "ep.copied": "Script copied — read it to the bank.",
+  "ep.copyFail": "Copy blocked. Read the script from the screen.",
+  "ep.portalTitle": "3 · Report it",
+  "ep.portal": "Open cybercrime.gov.in ↗",
+  "ep.portalNote": "Report financial fraud within 24 hours: upload the SMS, the screenshots and the UTR.",
+  "ep.keep": "Keep the SMS, the UTR and every reference number — that is what a chargeback needs.",
+  "ep.golden": "Open the full golden-hour checklist →",
+  "ep.close": "Close the emergency steps"
+});
+Object.assign(UI_TEXT.hi, {
+  "ep.open": "पैसे कट गए?",
+  "ep.fabAria": "आपात स्थिति: खाते से पैसा कट गया — 1930 के कदम खोलिए",
+  "ep.title": "खाते से पैसा कट गया है?",
+  "ep.sub": "तीन काम, इसी क्रम में। पहला घंटा ही वह समय है जब फ़्रीज़ असर करता है।",
+  "ep.callTitle": "1 · 1930 पर कॉल कीजिए",
+  "ep.call": "📞 अभी 1930 पर कॉल",
+  "ep.callNote": "राष्ट्रीय साइबर-धोखाधड़ी हेल्पलाइन। कहिए “आज मेरे खाते से अनधिकृत ट्रांज़ैक्शन हुआ” और acknowledgement नंबर लिख लीजिए।",
+  "ep.freezeTitle": "2 · कार्ड फ़्रीज़ कीजिए",
+  "ep.freezeNote": "अपने कार्ड पर छपा या बैंक ऐप में दिया 24×7 नंबर मिलाइए, फिर यह पढ़कर सुनाइए:",
+  "ep.freezeScript": "“आज मेरे कार्ड या UPI से धोखाधड़ी हुई है। कृपया कार्ड और UPI तुरंत बंद कीजिए, आगे कोई राशि कटने से रोकिए और विवाद दर्ज कीजिए। मुझे शिकायत की संदर्भ संख्या लिखित में दीजिए।”",
+  "ep.copy": "स्क्रिप्ट कॉपी कीजिए",
+  "ep.copied": "स्क्रिप्ट कॉपी हुई — बैंक को पढ़कर सुनाइए।",
+  "ep.copyFail": "कॉपी नहीं हो सका। स्क्रिप्ट स्क्रीन से पढ़कर सुनाइए।",
+  "ep.portalTitle": "3 · शिकायत दर्ज कीजिए",
+  "ep.portal": "cybercrime.gov.in खोलिए ↗",
+  "ep.portalNote": "वित्तीय धोखाधड़ी की शिकायत 24 घंटे के भीतर कीजिए: SMS, स्क्रीनशॉट और UTR अपलोड कीजिए।",
+  "ep.keep": "SMS, UTR और हर संदर्भ संख्या सँभालकर रखिए — चार्जबैक के लिए यही चाहिए।",
+  "ep.golden": "पूरी गोल्डन-आवर चेकलिस्ट खोलिए →",
+  "ep.close": "आपात कदम बंद कीजिए"
+});
 Object.assign(UI_TEXT.hi, {
   "install.title": "होम स्क्रीन पर जोड़िए",
   "install.sub": "कोई स्टोर नहीं, कोई डाउनलोड नहीं: यही पेज ऐप की तरह इंस्टॉल होता है, पूरी स्क्रीन में खुलता है और बिना इंटरनेट भी चलता रहता है।",

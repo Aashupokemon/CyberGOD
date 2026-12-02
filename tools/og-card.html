@@ -3,17 +3,25 @@
 <head>
 <meta charset="utf-8" />
 <title>CyberShield — share image source (1200×630)</title>
+<meta name="robots" content="noindex" />
 <!--
-  The social preview card. Open this file at exactly 1200×630 and screenshot
-  the viewport: that PNG is og-image.png in the project root. It is a separate
-  document on purpose — it borrows the site's fonts and palette but shares no
-  layout with the page, so nothing in index.html has to change.
+  The social preview card. Regenerate og-image.png with:
+
+      bash tools/make-og.sh
+
+  which renders this document in headless Chromium at exactly 1200×630 and
+  checks the result. Opening it in a normal browser and screenshotting the
+  viewport also works, but the script is the supported path: it needs no dev
+  server (it loads over file://) and fails loudly instead of writing nothing.
+
+  It is a separate document on purpose — it borrows the site's fonts and
+  palette but shares no layout with the page, so nothing in index.html has to
+  change to produce the card.
 -->
 <link rel="stylesheet" href="../fonts.css" />
 <style>
   :root{
     --bg:#070b16; --ink:#eaf0ff; --dim:#aab6d6; --line:rgba(255,255,255,.1);
-    --violet:#8b5cf6; --indigo:#6366f1; --cyan:#22d3ee;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:630px;overflow:hidden}

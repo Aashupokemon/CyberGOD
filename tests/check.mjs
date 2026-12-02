@@ -292,6 +292,19 @@ const ogReal = ogPng[0] === 0x89 && ogPng.slice(1, 4).toString() === "PNG"
 ok("og: the share image really is 1200×630", ogReal[0] === 1200 && ogReal[1] === 630,
   `${ogReal[0]}×${ogReal[1]}`);
 ok("og: the image has a committed source", fs.existsSync(path.join(root, "tools/og-card.html")));
+const metaDesc = (head.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+ok("og: one description string, short enough for search", metaDesc === ogTag("og:description")
+  && metaDesc.length > 60 && metaDesc.length <= 160, `${metaDesc.length} chars`);
+ok("og: no duplicated twitter title/description or image type", !twTag("twitter:title")
+  && !twTag("twitter:description") && !ogTag("og:image:type"));
+const appOrigin = (fs.readFileSync(path.join(root, "app.js"), "utf8")
+  .match(/const CANONICAL_URL = "([^"]+)"/) || [])[1];
+ok("og: the head origin matches the one app.js uses", appOrigin === SITE, `${appOrigin}`);
+ok("og: the card source page is not indexable", /<meta name="robots" content="noindex"/
+  .test(fs.readFileSync(path.join(root, "tools/og-card.html"), "utf8")));
+ok("og: the regenerate script exists and is documented in the card",
+  fs.existsSync(path.join(root, "tools/make-og.sh"))
+  && /make-og\.sh/.test(fs.readFileSync(path.join(root, "tools/og-card.html"), "utf8")));
 
 /* ---- report ---- */
 const total = checked.length + failures.length;

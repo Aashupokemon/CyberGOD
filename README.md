@@ -56,7 +56,7 @@ Getting the guide onto a phone is usually the hard part — nobody types a URL a
 
 ### 🔗 Link previews wherever it is forwarded
 
-A forwarded link used to arrive as a bare URL. The head now carries a canonical URL, Open Graph and Twitter-card tags, and a 1200×630 `og-image.png` — so WhatsApp, Telegram, X and Slack show a titled card with the headline, the bilingual promise and the 1930 chip. The image is a real build artefact with a committed source ([`tools/og-card.html`](tools/og-card.html)): open it at exactly 1200×630 and screenshot the viewport to regenerate it. Nothing in the page layout changed to produce it, and the tags are plain meta — no script, no network, CSP untouched.
+A forwarded link used to arrive as a bare URL. The head now carries a canonical URL, Open Graph and Twitter-card tags, and a 1200×630 `og-image.png` — so WhatsApp, Telegram, X and Slack show a titled card with the headline, the bilingual promise and the 1930 chip. The image is a real build artefact with a committed source ([`tools/og-card.html`](tools/og-card.html)) and one command to rebuild it — `bash tools/make-og.sh` serves the card, renders it in headless Chromium at exactly 1200×630, and fails loudly instead of leaving a stale image behind (the bare screenshot command exits 0 and writes nothing). Nothing in the page layout changed to produce it, and the tags are plain meta — no script, no network, CSP untouched. Twitter reuses the Open Graph title, description and image, so only `twitter:card` and the image alt are X-specific, and the `<meta name="description">` is the same string as `og:description` — one string, under 160 characters, so the two cannot drift.
 
 ### 🚨 Emergency help flows
 Eight "what happened?" scenarios — money debited, OTP shared, KYC/account blocked, job or task scam, investment scam, loan-app blackmail, sextortion, account hacked. Each gives the order to act in, what to keep ready as evidence, and a **ready-to-send complaint draft** you can copy or download.
@@ -125,11 +125,11 @@ Pre-filled GitHub issue links for reporting a scam pattern or correcting content
 
 | | |
 |---|---|
-| Package | `com.cybershield.app` · version 1.10 (versionCode 11) |
-| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (474 KB) |
+| Package | `com.cybershield.app` · version 1.11 (versionCode 12) |
+| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (476 KB) |
 | Requires | Android 7.0+ (API 24), targetSdk 35 |
 | Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
-| SHA-256 | `9ead6170ba6eee8637da5baab921627a428d58697ebcc9db617bd9081d46edd4` |
+| SHA-256 | `1a77e2775b4d6474cfb9c04d7ba61a2cd76c5e80bfaeb92bc44b4e4d0d07fd17` |
 
 **Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
 
@@ -147,7 +147,7 @@ Because the APK bundles the site assets, rebuilding it is how a site change reac
 bun tests/check.mjs
 ```
 
-79 dependency-free checks: English/Hindi key parity (572 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, the presence of each phase's UI, the golden-hour clock, self-hosted fonts with a self-only CSP, the rights ladder including its liability figures and disclaimer, the PWA pieces (installable manifest, PNG icons, precache list, offline navigation fallback, https-only registration, share-target wiring), and the share link + QR (finder patterns, dark module, quiet zone, deterministic output, no network reference in the SVG, capacity limit), the update prompt, the install card's prompt capture and states, and the link preview (canonical/og:url agreement, absolute og:image, the real 1200×630 PNG).
+84 dependency-free checks: English/Hindi key parity (572 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, the presence of each phase's UI, the golden-hour clock, self-hosted fonts with a self-only CSP, the rights ladder including its liability figures and disclaimer, the PWA pieces (installable manifest, PNG icons, precache list, offline navigation fallback, https-only registration, share-target wiring), and the share link + QR (finder patterns, dark module, quiet zone, deterministic output, no network reference in the SVG, capacity limit), the update prompt, the install card's prompt capture and states, and and the link preview (canonical/og:url agreement, one description string under 160 characters, no duplicated Twitter tags, an absolute og:image, the real 1200×630 PNG, the head origin matching `app.js`, and a `noindex` card source).
 
 ## Run it locally
 
@@ -210,7 +210,7 @@ qr.js           in-page QR encoder (byte mode, level M, versions 1–10) that dr
 fonts/          vendored woff2 files: Plus Jakarta Sans, Space Grotesk, Noto Sans Devanagari
 fonts.css       generated @font-face rules pointing into fonts/ — no Google Fonts at runtime
 tools/          fetch-fonts.mjs (re-vendors fonts) · make-icons.mjs (generates the PNG icons)
-                og-card.html (1200×630 source for the link-preview image)
+                og-card.html (1200×630 source) · make-og.sh (renders + validates og-image.png)
 manifest.json   PWA manifest: standalone display, maskable icons, GET share target
 sw.js           service worker: one cache per BUILD, shell from that cache, waiting worker + reload prompt
 icon-*.png      192/512 app icons and a maskable 512, generated by tools/make-icons.mjs

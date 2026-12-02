@@ -1794,6 +1794,53 @@
     catch (err) { window.scrollTo(0, top); }
   }
 
+  /* ---------------------------------------------------------------- */
+  /* SHARE: copy the address, and draw a code that opens it            */
+  /* ---------------------------------------------------------------- */
+  const CANONICAL_URL = "https://aashupokemon.github.io/CyberGOD/";
+
+  function siteUrl() {
+    // Inside the APK the page is file://, where a file address would be useless.
+    if (location.protocol === "file:") return CANONICAL_URL;
+    return location.origin + location.pathname.replace(/index\.html$/, "");
+  }
+
+  function initShareLink() {
+    const urlEl = $("#siteUrl");
+    const copyBtn = $("#copyLink");
+    const qrBox = $("#shareQr");
+    if (!urlEl) return;
+
+    const url = siteUrl();
+    urlEl.textContent = url;
+
+    // The code is drawn from qr.js in this page: no image request, no
+    // third-party generator, so the CSP can stay closed to this origin.
+    function paintQr() {
+      if (!qrBox) return;
+      if (!window.CyberQR || typeof window.CyberQR.svg !== "function") {
+        qrBox.hidden = true;
+        return;
+      }
+      try {
+        qrBox.innerHTML = window.CyberQR.svg(url, { label: T("link.qrLabel") });
+        qrBox.hidden = false;
+      } catch (err) {
+        qrBox.hidden = true;
+      }
+    }
+    paintQr();
+    redraws.push(paintQr); // the accessible label follows the language
+
+    if (!copyBtn) return;
+    copyBtn.addEventListener("click", () => {
+      copyText(url).then(
+        () => toast(T("link.copied")),
+        () => toast(T("link.copyFail"))
+      );
+    });
+  }
+
   function initPWA() {
     if (!("serviceWorker" in navigator)) return;
     // The APK loads over file://, where service workers are not allowed.
@@ -1844,6 +1891,7 @@
     initAssistant();
     initCommunity();
     initShare();
+    initShareLink();
     initLangSwitch();
     initSharedMessage(decoder);
     initPWA();

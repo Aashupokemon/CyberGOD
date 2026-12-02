@@ -51,7 +51,7 @@ mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/assets"
 echo "== 1/6 bundle web assets =="
 # Keep assets flat: aapt2 on Windows writes subdirectory separators as '\\',
 # which Android's asset manager cannot open. Flat files stay portable.
-cp ../index.html ../styles.css ../data.js ../i18n.js ../i18n-content.js ../app.js "$OUT/assets/"
+cp ../index.html ../styles.css ../data.js ../i18n.js ../i18n-content.js ../qr.js ../app.js "$OUT/assets/"
 # PWA files ship too, so the manifest link resolves inside the WebView. The
 # service worker never registers over file:// (app.js skips it).
 cp ../manifest.json ../sw.js ../icon-192.png ../icon-512.png ../icon-maskable-512.png "$OUT/assets/"

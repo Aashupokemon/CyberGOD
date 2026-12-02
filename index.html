@@ -517,6 +517,19 @@
       </div>
     </div>
 
+    <div class="share-link card">
+      <div class="share-link-copy">
+        <h3 data-i18n="link.title">Open the guide on a phone</h3>
+        <p class="muted" data-i18n="link.sub">Scan the code with a camera, or copy the address and send it to the person who needs it. No app store, no login.</p>
+        <div class="share-link-row">
+          <code class="share-url" id="siteUrl">https://aashupokemon.github.io/CyberGOD/</code>
+          <button class="btn btn-primary btn-sm" type="button" id="copyLink" data-i18n="link.copy">🔗 Copy link</button>
+        </div>
+        <p class="muted small" data-i18n="link.note">The code is drawn on this device, not by a QR service: nothing is downloaded and the address never leaves the page.</p>
+      </div>
+      <div class="share-qr" id="shareQr"></div>
+    </div>
+
     <div class="community card">
       <div class="com-copy">
         <h3 data-i18n="com.title">Community contributions</h3>
@@ -613,6 +626,7 @@
 <script src="data.js"></script>
 <script src="i18n.js"></script>
 <script src="i18n-content.js"></script>
+<script src="qr.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

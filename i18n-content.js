@@ -696,3 +696,22 @@ Object.assign(UI_TEXT.en, {
 Object.assign(UI_TEXT.hi, {
   "pwa.shared": "साझा किया संदेश जाँच में खुल गया।"
 });
+/* ---- share the address: copy link + a locally drawn QR ---- */
+Object.assign(UI_TEXT.en, {
+  "link.title": "Open the guide on a phone",
+  "link.sub": "Scan the code with a camera, or copy the address and send it to the person who needs it. No app store, no login.",
+  "link.copy": "🔗 Copy link",
+  "link.copied": "Link copied — paste it anywhere.",
+  "link.copyFail": "Copy was blocked — select the address and copy it by hand.",
+  "link.note": "The code is drawn on this device, not by a QR service: nothing is downloaded and the address never leaves the page.",
+  "link.qrLabel": "QR code for CyberShield's address"
+});
+Object.assign(UI_TEXT.hi, {
+  "link.title": "गाइड फ़ोन पर खोलिए",
+  "link.sub": "कैमरे से कोड स्कैन कीजिए, या पता कॉपी करके उस व्यक्ति को भेजिए जिसे ज़रूरत है। न ऐप स्टोर, न लॉगिन।",
+  "link.copy": "🔗 लिंक कॉपी",
+  "link.copied": "लिंक कॉपी हो गया — कहीं भी पेस्ट कीजिए।",
+  "link.copyFail": "कॉपी नहीं हो सका — पता चुनकर हाथ से कॉपी कीजिए।",
+  "link.note": "कोड इसी डिवाइस पर बनता है, किसी QR सर्विस से नहीं: कुछ डाउनलोड नहीं होता और पता पेज से बाहर नहीं जाता।",
+  "link.qrLabel": "CyberShield के पते का QR कोड"
+});

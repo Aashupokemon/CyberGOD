@@ -202,6 +202,44 @@ ok("pwa: registration skips file://", /serviceWorker\.register\("sw\.js"\)/.test
 ok("pwa: share params reach the checker", /\["title", "text", "url"\]/.test(appSrc)
   && /decoder\.fill\(/.test(appSrc) && /history\.replaceState/.test(appSrc));
 
+/* ---- 14. share the address: copy link + a locally drawn QR ---- */
+ok("share link: copy button, address and QR mount exist", html.includes('id="copyLink"')
+  && html.includes('id="siteUrl"') && html.includes('id="shareQr"')
+  && /<script src="qr\.js"><\/script>/.test(html));
+ok("share link: strings are bilingual", ["link.title", "link.sub", "link.copy", "link.copied",
+  "link.copyFail", "link.note", "link.qrLabel"].every((k) => en[k] && hi[k]));
+ok("share link: the code ships in the offline cache", /"\.\/qr\.js"/.test(sw));
+ok("share link: copies this page's own address", /location\.origin \+ location\.pathname/.test(appSrc)
+  && /copyText\(url\)/.test(appSrc));
+
+const qr = new Function("window", read("qr.js") + "\n;return window.CyberQR;")({});
+const symbol = qr.encode("https://aashupokemon.github.io/CyberGOD/");
+ok("qr: chooses a version that fits the address", symbol.size === 29, `size ${symbol.size}`);
+
+const finderIntact = (x0, y0) => {
+  for (let dy = 0; dy < 7; dy++) {
+    for (let dx = 0; dx < 7; dx++) {
+      const ring = Math.max(Math.abs(dx - 3), Math.abs(dy - 3));
+      if (symbol.modules[y0 + dy][x0 + dx] !== (ring === 2 ? 0 : 1)) return false;
+    }
+  }
+  return true;
+};
+ok("qr: three finder patterns are intact", finderIntact(0, 0)
+  && finderIntact(symbol.size - 7, 0) && finderIntact(0, symbol.size - 7));
+ok("qr: the always-dark module is set", symbol.modules[symbol.size - 8][8] === 1);
+
+const qrSvg = qr.svg("https://aashupokemon.github.io/CyberGOD/", { label: "x" });
+ok("qr: renders inline svg with a quiet zone", qrSvg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')
+  && qrSvg.includes('viewBox="0 0 37 37"') && qrSvg.trim().endsWith("</svg>"));
+const networkRefs = qrSvg.match(/https?:\/\/(?!www\.w3\.org)[^"'\s]+/g) || [];
+ok("qr: the svg references nothing on the network", networkRefs.length === 0, networkRefs.join(", "));
+ok("qr: encoding is deterministic and version 1 fits short text",
+  qr.svg("abc") === qr.svg("abc") && qr.encode("abc").size === 21);
+let refusedLong = false;
+try { qr.encode("x".repeat(300)); } catch (err) { refusedLong = true; }
+ok("qr: refuses text past its capacity", refusedLong);
+
 /* ---- report ---- */
 const total = checked.length + failures.length;
 if (failures.length) {

@@ -29,7 +29,13 @@ const server = Bun.serve({
 
     const ext = path.slice(path.lastIndexOf("."));
     return new Response(file, {
-      headers: { "content-type": types[ext] ?? "application/octet-stream" },
+      // Revalidate every time: a heuristically cached app.js makes local
+      // testing show old code after an edit (the GitHub Pages deploy is not
+      // affected — this server only ever runs on 127.0.0.1).
+      headers: {
+        "content-type": types[ext] ?? "application/octet-stream",
+        "cache-control": "no-cache",
+      },
     });
   },
 });

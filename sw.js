@@ -12,7 +12,7 @@
    Bump CACHE_VERSION whenever the precache list or the shell changes.
    ========================================================================== */
 
-const CACHE_VERSION = "cybershield-v1";
+const CACHE_VERSION = "cybershield-v2";
 
 const PRECACHE = [
   "./",
@@ -23,6 +23,7 @@ const PRECACHE = [
   "./i18n.js",
   "./i18n-content.js",
   "./app.js",
+  "./qr.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",

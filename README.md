@@ -46,6 +46,10 @@ The written escalation most people never reach. Zero-liability conditions from R
 
 The site is a real app without a store: a web manifest, maskable icons and a service worker that precaches the shell, the three font families and the icons, so it opens and works with no connection at all. Add it to the Android home screen from Chrome and it launches standalone. **Share target:** share a suspicious SMS straight from Messages (or any app) and the message checker opens pre-filled with the text and the link, already scored — the fastest path from "what is this?" to an answer. Over `file://` (the APK) the service worker is skipped automatically.
 
+### 🔗 Share the address, with a code that opens it
+
+Getting the guide onto a phone is usually the hard part — nobody types a URL at a bank counter. The share section now shows the address with a **copy link** button and a **QR code generated in the page itself** by `qr.js` (byte mode, error-correction level M, versions 1–10), rendered as inline SVG. No image is downloaded, no QR service is called, so the CSP stays closed to this origin. In the APK, where the page is `file://`, the code encodes the public site address instead of a file path.
+
 ### 🚨 Emergency help flows
 Eight "what happened?" scenarios — money debited, OTP shared, KYC/account blocked, job or task scam, investment scam, loan-app blackmail, sextortion, account hacked. Each gives the order to act in, what to keep ready as evidence, and a **ready-to-send complaint draft** you can copy or download.
 
@@ -113,11 +117,11 @@ Pre-filled GitHub issue links for reporting a scam pattern or correcting content
 
 | | |
 |---|---|
-| Package | `com.cybershield.app` · version 1.6 (versionCode 7) |
-| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (466 KB) |
+| Package | `com.cybershield.app` · version 1.7 (versionCode 8) |
+| Download | [`android/CyberShield.apk`](android/CyberShield.apk) (474 KB) |
 | Requires | Android 7.0+ (API 24), targetSdk 35 |
 | Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
-| SHA-256 | `e7037791f78044658a8189e910c47a440f4478ec1b01304ec2ec1630ed329e0c` |
+| SHA-256 | `cb944b84b2b7f4b010c6da237faff4c69efa483ebd1f870c9ac5ce9cd484b7d0` |
 
 **Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
 
@@ -135,7 +139,7 @@ Because the APK bundles the site assets, rebuilding it is how a site change reac
 bun tests/check.mjs
 ```
 
-51 dependency-free checks: English/Hindi key parity (550 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, the presence of each phase's UI, the golden-hour clock, self-hosted fonts with a self-only CSP, the rights ladder including its liability figures and disclaimer, and the PWA pieces (installable manifest, PNG icons, precache list, offline navigation fallback, https-only registration, share-target wiring).
+62 dependency-free checks: English/Hindi key parity (558 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, the presence of each phase's UI, the golden-hour clock, self-hosted fonts with a self-only CSP, the rights ladder including its liability figures and disclaimer, the PWA pieces (installable manifest, PNG icons, precache list, offline navigation fallback, https-only registration, share-target wiring), and the share link + QR (finder patterns, dark module, quiet zone, deterministic output, no network reference in the SVG, capacity limit).
 
 ## Run it locally
 
@@ -143,7 +147,7 @@ bun tests/check.mjs
 bun serve.ts            # http://127.0.0.1:4321
 ```
 
-No build step, no dependencies, no framework. The site is static files served as-is: `index.html`, `styles.css`, `fonts.css` + `fonts/`, `data.js`, `i18n.js`, `i18n-content.js`, `app.js`, and for the PWA `manifest.json`, `sw.js` and three icons. Service workers need http(s) — the local server qualifies, `file://` does not, which is why the APK skips registration.
+No build step, no dependencies, no framework. The site is static files served as-is: `index.html`, `styles.css`, `fonts.css` + `fonts/`, `data.js`, `i18n.js`, `i18n-content.js`, `app.js`, `qr.js`, and for the PWA `manifest.json`, `sw.js` and three icons. Service workers need http(s) — the local server qualifies, `file://` does not, which is why the APK skips registration.
 
 > If `PORT` is set in your environment it wins — use `PORT=4321 bun serve.ts`.
 
@@ -194,6 +198,7 @@ i18n.js         Hindi overlay keyed by the same ids + UI string dictionary
                 i18n-content.js  strings + Hindi overlays for categories, password lab,
                                  paths, dashboard, kit, assistant and community
 app.js          rendering, storage, quiz logic, canvas cards, checker, scan, lab, paths, assistant
+qr.js           in-page QR encoder (byte mode, level M, versions 1–10) that draws inline SVG
 fonts/          vendored woff2 files: Plus Jakarta Sans, Space Grotesk, Noto Sans Devanagari
 fonts.css       generated @font-face rules pointing into fonts/ — no Google Fonts at runtime
 tools/          fetch-fonts.mjs (re-vendors fonts) · make-icons.mjs (generates the PNG icons)

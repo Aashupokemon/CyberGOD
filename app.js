@@ -1805,6 +1805,90 @@
     return location.origin + location.pathname.replace(/index\.html$/, "");
   }
 
+  /* ---------------------------------------------------------------- */
+  /* INSTALL: the browser's install prompt, and iOS's manual steps      */
+  /* ---------------------------------------------------------------- */
+  function initInstall() {
+    const card = $("#installCard");
+    const btn = $("#installBtn");
+    const status = $("#installStatus");
+    const steps = $("#installSteps");
+    if (!card) return;
+
+    const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+      || navigator.standalone === true;
+    // iPadOS reports itself as a Mac, so the touch count is what identifies it.
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    let deferred = null;
+    let state = "idle"; // idle | installable | installed | dismissed | ios | manual
+
+    function paint() {
+      if (btn) btn.hidden = state !== "installable";
+      if (steps) steps.hidden = state !== "ios";
+      const key = state === "installed" ? "install.installed"
+        : state === "dismissed" ? "install.dismissed"
+          : state === "ios" ? "install.iosNote"
+            : state === "manual" ? "install.manual"
+              : "";
+      if (status) {
+        status.textContent = key ? T(key) : "";
+        status.hidden = !key;
+      }
+      card.dataset.state = state;
+    }
+
+    if (standalone) state = "installed";
+    else if (ios) state = "ios";
+    paint();
+    redraws.push(paint); // status text follows the language switch
+
+    // Browsers that never offer the prompt still get a way forward.
+    const fallback = setTimeout(() => {
+      if (state !== "idle") return;
+      state = "manual";
+      paint();
+    }, 3000);
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferred = event;
+      clearTimeout(fallback);
+      if (state === "installed") return;
+      state = "installable";
+      paint();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferred = null;
+      clearTimeout(fallback);
+      state = "installed";
+      paint();
+    });
+
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      if (!deferred) {
+        state = "manual";
+        paint();
+        return;
+      }
+      const prompt = deferred;
+      deferred = null;
+      state = "idle";
+      paint();
+      try { prompt.prompt(); } catch (err) { state = "manual"; paint(); return; }
+      prompt.userChoice.then((choice) => {
+        state = choice && choice.outcome === "accepted" ? "installed" : "dismissed";
+        paint();
+      }).catch(() => {
+        state = "manual";
+        paint();
+      });
+    });
+  }
+
   function initShareLink() {
     const urlEl = $("#siteUrl");
     const copyBtn = $("#copyLink");
@@ -1940,6 +2024,7 @@
     initLangSwitch();
     initSharedMessage(decoder);
     initPWA();
+    initInstall();
 
     if (location.hash) {
       const target = $(location.hash);

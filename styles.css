@@ -914,3 +914,21 @@ html[lang="hi"] .rights-table td,html[lang="hi"] .rights-note,html[lang="hi"] .r
   .update{flex-wrap:wrap;justify-content:center;text-align:center;border-radius:18px;bottom:16px;padding:14px 16px}
   .update span{flex:1 1 100%}
 }
+/* ---- install the web app ---- */
+.install{margin-top:22px;padding:26px 28px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:start}
+.install h3{margin:0 0 8px}
+.install p{margin:0}
+.install-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.install-actions:empty{display:none}
+.install-status{margin-top:12px!important;font-size:.86rem;line-height:1.55;color:var(--ink-dim);
+  padding:11px 14px;border-radius:12px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.28)}
+.install-status[hidden]{display:none}
+.install-steps{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:260px}
+.install-steps h4{margin:0 0 10px;color:var(--ink);font-size:.95rem}
+.install-steps ol{display:grid;gap:8px;margin:0;padding-left:20px;color:var(--ink-dim);font-size:.87rem;line-height:1.5}
+.install-steps li::marker{color:var(--cyan);font-weight:700}
+.install-steps[hidden]{display:none}
+@media (max-width:900px){
+  .install{grid-template-columns:1fr;gap:20px}
+  .install-steps{min-width:0}
+}

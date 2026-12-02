@@ -581,6 +581,25 @@
         <p class="muted small" data-i18n="app.caution">The APK is self-signed, so Play Protect shows a warning — that is expected. It is not on the Play Store.</p>
       </div>
     </div>
+
+    <div class="install card" id="installCard" data-state="idle">
+      <div class="install-copy">
+        <h3 data-i18n="install.title">Add it to your home screen</h3>
+        <p class="muted" data-i18n="install.sub">No store, no download: this page installs as an app, opens full-screen, and keeps working with no connection.</p>
+        <div class="install-actions">
+          <button class="btn btn-primary btn-sm" type="button" id="installBtn" hidden data-i18n="install.button">⬇️ Install app</button>
+        </div>
+        <p class="install-status" id="installStatus" role="status" aria-live="polite" hidden></p>
+      </div>
+      <div class="install-steps" id="installSteps" hidden>
+        <h4 data-i18n="install.iosTitle">On iPhone or iPad, use Safari</h4>
+        <ol>
+          <li data-i18n="install.ios1">Tap the Share button in Safari’s toolbar.</li>
+          <li data-i18n="install.ios2">Scroll down and choose “Add to Home Screen”.</li>
+          <li data-i18n="install.ios3">Tap Add. CyberShield opens full-screen and works offline.</li>
+        </ol>
+      </div>
+    </div>
   </section>
 
 </main>

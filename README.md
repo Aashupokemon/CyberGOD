@@ -46,6 +46,8 @@ The written escalation most people never reach. Zero-liability conditions from R
 
 The site is a real app without a store: a web manifest, maskable icons and a service worker that precaches the shell, the three font families and the icons, so it opens and works with no connection at all. Add it to the Android home screen from Chrome and it launches standalone. **Share target:** share a suspicious SMS straight from Messages (or any app) and the message checker opens pre-filled with the text and the link, already scored — the fastest path from "what is this?" to an answer. Over `file://` (the APK) the service worker is skipped automatically.
 
+**Install from the page, not from a menu.** The install card uses `beforeinstallprompt`, so a button opens the browser's own install dialog instead of leaving people to find the ⋮ menu. It has explicit states — installable, installed (also detected via `display-mode: standalone`), cancelled (with the menu path), and unsupported — and on iPhone/iPad, where no prompt exists, it shows the three Safari steps. All of it bilingual; the card never shows a button that cannot work.
+
 **One cache per build.** The worker names its cache after a `BUILD` constant and never writes to it again, and a page is always served its own build's shell — so a returning visitor can't get new HTML running on last build's JavaScript. A deploy arrives as a *waiting* worker instead, and the page shows a small **"A new version is ready — Reload"** bar; tapping it lets the new worker take over and reloads. If the visitor ignores it, they stay on the version they already have, which keeps working offline. **Bump `BUILD` in `sw.js` on every deploy** — it is the only version the cache has.
 
 ### 🔗 Share the address, with a code that opens it
@@ -119,11 +121,11 @@ Pre-filled GitHub issue links for reporting a scam pattern or correcting content
 
 | | |
 |---|---|
-| Package | `com.cybershield.app` · version 1.8 (versionCode 9) |
+| Package | `com.cybershield.app` · version 1.9 (versionCode 10) |
 | Download | [`android/CyberShield.apk`](android/CyberShield.apk) (474 KB) |
 | Requires | Android 7.0+ (API 24), targetSdk 35 |
 | Permissions | `QUERY_ALL_PACKAGES` only — **no `INTERNET` permission**, so the app cannot upload anything |
-| SHA-256 | `99c4b1e8ad06ce2c31e2ff46eec9306d7ef8e74c2e1318f899cebd8b9f958cc2` |
+| SHA-256 | `77e0bbbfafe7e0d7661f7b8a483b7dcff2eb21d5e316bdd94f44bb35e4efedb7` |
 
 **Install:** copy the APK to the phone (or open it from the site's "Get the Android app" section), allow *install unknown apps* for your browser or file manager, then install and open. It is self-signed, so Play Protect shows a warning — expected. It is not on the Play Store.
 
@@ -141,7 +143,7 @@ Because the APK bundles the site assets, rebuilding it is how a site change reac
 bun tests/check.mjs
 ```
 
-69 dependency-free checks: English/Hindi key parity (561 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, the presence of each phase's UI, the golden-hour clock, self-hosted fonts with a self-only CSP, the rights ladder including its liability figures and disclaimer, the PWA pieces (installable manifest, PNG icons, precache list, offline navigation fallback, https-only registration, share-target wiring), and the share link + QR (finder patterns, dark module, quiet zone, deterministic output, no network reference in the SVG, capacity limit).
+73 dependency-free checks: English/Hindi key parity (572 keys each), every `data-i18n` key used in the HTML, complete translations for all 16 crimes, 16 quiz questions, 6 categories, 4 paths and 17 assistant answers, in-page anchors, the no-`eval` / no-inline-handler rules, the presence of each phase's UI, the golden-hour clock, self-hosted fonts with a self-only CSP, the rights ladder including its liability figures and disclaimer, the PWA pieces (installable manifest, PNG icons, precache list, offline navigation fallback, https-only registration, share-target wiring), and the share link + QR (finder patterns, dark module, quiet zone, deterministic output, no network reference in the SVG, capacity limit), the update prompt, and the install card's prompt capture and states.
 
 ## Run it locally
 

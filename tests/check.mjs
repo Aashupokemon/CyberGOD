@@ -257,6 +257,21 @@ ok("update: prompt markup and strings exist", html.includes('id="updateBar"')
   && html.includes('id="updateReload"') && html.includes('id="updateLater"')
   && ["update.text", "update.reload", "update.dismiss"].every((k) => en[k] && hi[k]));
 
+/* ---- 16. install: the prompt, its states, and the iOS steps ---- */
+ok("install: button, status and iOS steps exist", html.includes('id="installCard"')
+  && html.includes('id="installBtn"') && html.includes('id="installStatus"')
+  && html.includes('id="installSteps"'));
+ok("install: the prompt is captured, never auto-fired", /"beforeinstallprompt"/.test(appSrc)
+  && /event\.preventDefault\(\)/.test(appSrc) && /prompt\.userChoice/.test(appSrc)
+  && /"appinstalled"/.test(appSrc));
+ok("install: installed, dismissed, iOS and fallback states exist", /"install\.installed"/.test(appSrc)
+  && /"install\.dismissed"/.test(appSrc) && /"install\.iosNote"/.test(appSrc)
+  && /"install\.manual"/.test(appSrc) && /display-mode: standalone/.test(appSrc)
+  && /MacIntel/.test(appSrc));
+const installKeys = Object.keys(en).filter((k) => k.startsWith("install."));
+ok("install: every string is bilingual", installKeys.length >= 11 && installKeys.every((k) => en[k] && hi[k]),
+  installKeys.filter((k) => !hi[k]).join(", "));
+
 /* ---- report ---- */
 const total = checked.length + failures.length;
 if (failures.length) {

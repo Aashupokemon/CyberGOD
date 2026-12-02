@@ -726,3 +726,30 @@ Object.assign(UI_TEXT.hi, {
   "update.reload": "फिर से लोड कीजिए",
   "update.dismiss": "सूचना हटाइए"
 });
+/* ---- install the web app: prompt, states, iOS steps ---- */
+Object.assign(UI_TEXT.en, {
+  "install.title": "Add it to your home screen",
+  "install.sub": "No store, no download: this page installs as an app, opens full-screen, and keeps working with no connection.",
+  "install.button": "⬇️ Install app",
+  "install.installed": "Installed. Open CyberShield from your home screen — it works offline.",
+  "install.dismissed": "Install cancelled. You can add it any time from the browser menu: ⋮ → Install app.",
+  "install.manual": "This browser does not offer an install button. Use its menu: ⋮ → Install app (Chrome, Edge), or Share → Add to Home Screen (Safari).",
+  "install.iosTitle": "On iPhone or iPad, use Safari",
+  "install.ios1": "Tap the Share button in Safari’s toolbar.",
+  "install.ios2": "Scroll down and choose “Add to Home Screen”.",
+  "install.ios3": "Tap Add. CyberShield opens full-screen and works offline.",
+  "install.iosNote": "iPhones only add web apps from Safari — Chrome and Firefox on iOS cannot."
+});
+Object.assign(UI_TEXT.hi, {
+  "install.title": "होम स्क्रीन पर जोड़िए",
+  "install.sub": "कोई स्टोर नहीं, कोई डाउनलोड नहीं: यही पेज ऐप की तरह इंस्टॉल होता है, पूरी स्क्रीन में खुलता है और बिना इंटरनेट भी चलता रहता है।",
+  "install.button": "⬇️ ऐप इंस्टॉल कीजिए",
+  "install.installed": "इंस्टॉल हो गया। होम स्क्रीन से CyberShield खोलिए — यह ऑफ़लाइन भी चलता है।",
+  "install.dismissed": "इंस्टॉल रद्द हुआ। ब्राउज़र मेन्यू से कभी भी जोड़ सकते हैं: ⋮ → Install app।",
+  "install.manual": "यह ब्राउज़र इंस्टॉल बटन नहीं देता। मेन्यू इस्तेमाल कीजिए: ⋮ → Install app (Chrome, Edge), या Share → Add to Home Screen (Safari)।",
+  "install.iosTitle": "iPhone या iPad पर Safari से",
+  "install.ios1": "Safari के टूलबार में Share बटन दबाइए।",
+  "install.ios2": "नीचे स्क्रॉल कीजिए और “Add to Home Screen” चुनिए।",
+  "install.ios3": "Add दबाइए। CyberShield पूरी स्क्रीन में खुलता है और ऑफ़लाइन चलता है।",
+  "install.iosNote": "iPhone पर वेब ऐप सिर्फ़ Safari से जुड़ते हैं — iOS का Chrome और Firefox यह नहीं कर सकते।"
+});

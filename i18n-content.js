@@ -715,3 +715,14 @@ Object.assign(UI_TEXT.hi, {
   "link.note": "कोड इसी डिवाइस पर बनता है, किसी QR सर्विस से नहीं: कुछ डाउनलोड नहीं होता और पता पेज से बाहर नहीं जाता।",
   "link.qrLabel": "CyberShield के पते का QR कोड"
 });
+/* ---- service-worker update prompt ---- */
+Object.assign(UI_TEXT.en, {
+  "update.text": "A new version of CyberShield is ready.",
+  "update.reload": "Reload",
+  "update.dismiss": "Dismiss the update notice"
+});
+Object.assign(UI_TEXT.hi, {
+  "update.text": "CyberShield का नया संस्करण तैयार है।",
+  "update.reload": "फिर से लोड कीजिए",
+  "update.dismiss": "सूचना हटाइए"
+});

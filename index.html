@@ -621,6 +621,12 @@
   <div id="dialogBody"></div>
 </dialog>
 
+<div class="update" id="updateBar" role="status" aria-live="polite" hidden>
+  <span data-i18n="update.text">A new version of CyberShield is ready.</span>
+  <button class="btn btn-primary btn-sm" type="button" id="updateReload" data-i18n="update.reload">Reload</button>
+  <button class="btn btn-ghost btn-sm update-close" type="button" id="updateLater" data-i18n-aria="update.dismiss">✕</button>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>

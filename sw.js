@@ -4,15 +4,23 @@
    The whole site is static and same-origin (no fonts, no analytics, no API),
    so the cache is the entire app: shell + vendored woff2 files.
 
-   - install: precache everything below, fail loudly if one file is missing
-   - activate: drop caches from older shells
-   - navigate: network-first so a deploy is picked up, cache as the fallback
-   - assets: cache-first, refreshed in the background
+   One build = one cache. The cache is named after BUILD and is never written
+   to again after install, so a page can never receive a new index.html with
+   the previous build's app.js underneath it. A deploy shows up as a *new*
+   worker, which waits until the visitor accepts the reload prompt in app.js
+   (or closes every tab).
 
-   Bump CACHE_VERSION whenever the precache list or the shell changes.
+   - install: precache this build, then wait (no skipWaiting here)
+   - activate: drop every other build's cache, then claim the page
+   - navigate: serve this build's shell, so HTML and JS always match
+   - assets: serve this build's cached copy; a miss goes to the network
+   - message {type:"SKIP_WAITING"}: the reload prompt asking to take over
+
+   Bump BUILD on every deploy. It is the only version number the cache has.
    ========================================================================== */
 
-const CACHE_VERSION = "cybershield-v2";
+const BUILD = "2026-12-02b";
+const CACHE_VERSION = "cybershield-" + BUILD;
 
 const PRECACHE = [
   "./",
@@ -41,27 +49,20 @@ const PRECACHE = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(PRECACHE)));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
 
-function put(request, response) {
-  if (!response || !response.ok || response.type !== "basic") return response;
-  const copy = response.clone();
-  caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-  return response;
-}
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
@@ -70,24 +71,18 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Pages: try the network so a new deploy is seen, fall back to the shell.
+  // Pages: always this build's shell. A deploy arrives as a new worker with
+  // its own cache, never as new HTML over the old build's JavaScript.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => put(request, response))
-        .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")))
+      caches.match("./index.html").then((hit) => hit || fetch(request))
     );
     return;
   }
 
-  // Assets: serve the cached copy, refresh it in the background.
+  // Assets: the copy from this build, untouched. Nothing is refreshed in the
+  // background, because that is how one file ends up newer than another.
   event.respondWith(
-    caches.match(request).then((hit) => {
-      if (hit) {
-        fetch(request).then((response) => put(request, response)).catch(() => {});
-        return hit;
-      }
-      return fetch(request).then((response) => put(request, response));
-    })
+    caches.match(request).then((hit) => hit || fetch(request))
   );
 });

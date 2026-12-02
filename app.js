@@ -1849,7 +1849,52 @@
     if (!secure) return;
 
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      let registration = null;
+      let requested = false;
+
+      const bar = $("#updateBar");
+      const reloadBtn = $("#updateReload");
+      const laterBtn = $("#updateLater");
+
+      // Only offer a reload when an older worker is still controlling this
+      // page: on a first install there is nothing to replace.
+      function offer(reg) {
+        if (!bar || !reg || !reg.waiting || !navigator.serviceWorker.controller) return;
+        bar.hidden = false;
+      }
+
+      function requestUpdate() {
+        if (!registration || !registration.waiting) return;
+        requested = true;
+        if (bar) bar.hidden = true;
+        registration.waiting.postMessage({ type: "SKIP_WAITING" });
+        // If the new worker never takes over, a plain reload still picks up
+        // the next build on the following load.
+        setTimeout(() => { if (requested) location.reload(); }, 2500);
+      }
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (requested) location.reload();
+      });
+
+      if (reloadBtn) reloadBtn.addEventListener("click", requestUpdate);
+      if (laterBtn) laterBtn.addEventListener("click", () => { if (bar) bar.hidden = true; });
+
+      // updateViaCache:"none" keeps GitHub Pages' short sw.js cache from hiding
+      // a deploy from the update check.
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          registration = reg;
+          offer(reg);
+          reg.addEventListener("updatefound", () => {
+            const next = reg.installing;
+            if (!next) return;
+            next.addEventListener("statechange", () => {
+              if (next.state === "installed") offer(reg);
+            });
+          });
+        })
+        .catch(() => {});
     });
   }
 

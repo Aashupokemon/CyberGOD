@@ -12,7 +12,7 @@ turn against a visitor**.
 | Website | Static HTML/CSS/JS served by GitHub Pages | None — fonts are vendored, all requests are same-origin |
 | Android app | WebView loading bundled `assets/` over `file://` | None — the APK has no `INTERNET` permission |
 | Shared code | `data.js`, `i18n.js`, `i18n-content.js`, `app.js` | No `fetch`, `XMLHttpRequest`, `sendBeacon` or WebSocket |
-| Service worker | `sw.js` precaches the shell and fonts; network-first pages, cache-first assets | Same-origin only; it never caches a cross-origin response |
+| Service worker | `sw.js` precaches one immutable, build-named cache; navigations and assets both come from it; a new build waits for the reload prompt | Same-origin only; it never caches a cross-origin response, and it never mixes two builds |
 | QR code | `qr.js` computes the symbol in the page and returns inline SVG | None — no QR image service, no canvas export, no request of any kind |
 
 ## What is stored, and where

@@ -197,7 +197,7 @@ ok("pwa: manifest is linked from the page", /rel="manifest" href="manifest\.json
 ok("pwa: service worker precaches shell and fonts", /addAll\(PRECACHE\)/.test(sw)
   && /"\.\/app\.js"/.test(sw) && /fonts\/TuG7UUFz/.test(sw) && /request\.mode === "navigate"/.test(sw));
 ok("pwa: offline navigation falls back to the shell", /caches\.match\("\.\/index\.html"\)/.test(sw));
-ok("pwa: registration skips file://", /serviceWorker\.register\("sw\.js"\)/.test(appSrc)
+ok("pwa: registration skips file://", /serviceWorker\.register\("sw\.js"/.test(appSrc)
   && /location\.protocol === "https:"/.test(appSrc));
 ok("pwa: share params reach the checker", /\["title", "text", "url"\]/.test(appSrc)
   && /decoder\.fill\(/.test(appSrc) && /history\.replaceState/.test(appSrc));
@@ -239,6 +239,23 @@ ok("qr: encoding is deterministic and version 1 fits short text",
 let refusedLong = false;
 try { qr.encode("x".repeat(300)); } catch (err) { refusedLong = true; }
 ok("qr: refuses text past its capacity", refusedLong);
+
+/* ---- 15. updates: one cache per build, and a reload prompt ---- */
+ok("update: the cache is named after the build", /const BUILD = "[^"]+";/.test(sw)
+  && /const CACHE_VERSION = "cybershield-" \+ BUILD;/.test(sw));
+const installBlock = sw.slice(sw.indexOf('"install"'), sw.indexOf('"activate"'));
+ok("update: a new worker waits instead of taking over", installBlock.length > 0
+  && !/skipWaiting\(\)/.test(installBlock) && /event\.data\.type === "SKIP_WAITING"/.test(sw));
+ok("update: the page asks the waiting worker to take over", /\.waiting\.postMessage/.test(appSrc)
+  && /SKIP_WAITING/.test(appSrc) && /controllerchange/.test(appSrc));
+ok("update: a page always gets one build's shell",
+  /caches\.match\("\.\/index\.html"\)\.then\(\(hit\) => hit \|\| fetch/.test(sw));
+ok("update: no asset is refreshed in place", !/cache\.put\(/.test(sw) && !/\.put\(request/.test(sw));
+ok("update: the prompt watches for a waiting worker", /updatefound/.test(appSrc)
+  && /updateViaCache/.test(appSrc) && /!reg\.waiting/.test(appSrc));
+ok("update: prompt markup and strings exist", html.includes('id="updateBar"')
+  && html.includes('id="updateReload"') && html.includes('id="updateLater"')
+  && ["update.text", "update.reload", "update.dismiss"].every((k) => en[k] && hi[k]));
 
 /* ---- report ---- */
 const total = checked.length + failures.length;

@@ -797,3 +797,15 @@ Object.assign(UI_TEXT.hi, {
   "install.ios3": "Add दबाइए। CyberShield पूरी स्क्रीन में खुलता है और ऑफ़लाइन चलता है।",
   "install.iosNote": "iPhone पर वेब ऐप सिर्फ़ Safari से जुड़ते हैं — iOS का Chrome और Firefox यह नहीं कर सकते।"
 });
+
+/* ---- printable sheet ---- */
+Object.assign(UI_TEXT.en, {
+  "print.title": "CyberShield — the first hour, on one sheet",
+  "print.sub": "1930 · your bank · cybercrime.gov.in — keep every reference number",
+  "print.letter": "Complaint letter to your bank"
+});
+Object.assign(UI_TEXT.hi, {
+  "print.title": "CyberShield — पहला घंटा, एक ही पन्ने पर",
+  "print.sub": "1930 · आपका बैंक · cybercrime.gov.in — हर संदर्भ संख्या सँभालकर रखिए",
+  "print.letter": "बैंक को शिकायत पत्र"
+});

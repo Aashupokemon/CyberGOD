@@ -326,6 +326,28 @@ ok("emergency: Escape closes it, focus is trapped, boot wires it",
   /event\.key === "Escape"/.test(appJs) && /event\.key !== "Tab"/.test(appJs)
   && /initEmergency\(\);/.test(appJs));
 
+/* ---- 19. print: one sheet for paper and PDF ---- */
+const printCss = (css.match(/@media print\{[\s\S]*\}\s*$/) || [""])[0];
+ok("print: an A4 sheet with its own margins", /@media print\{/.test(css)
+  && /@page\{size:A4 portrait;margin:10mm 12mm\}/.test(css));
+ok("print: only the checklist, the ladder and the letter are kept",
+  /main > section:not\(#flow\):not\(#rights\)\{display:none !important\}/.test(printCss)
+  && /#goldenHour/.test(printCss)   && /\.rights-grid/.test(printCss) && /\.rights-table/.test(printCss));
+ok("print: nav, buttons and background art are switched off in print",
+  /\.bg-orbs,\.site-header,\.site-footer,\.ep-fab/.test(printCss)
+  && /\.print-sheet-head,\.print-sheet-letter\{display:block !important\}/.test(printCss));
+ok("print: the sheet blocks are hidden on screen",
+  /\n\.print-sheet-head,\.print-sheet-letter\{display:none\}/.test(css));
+ok("print: content that fades in on scroll still prints",
+  /\.reveal\{opacity:1 !important;transform:none !important\}/.test(printCss));
+ok("print: the letter is printed into the sheet, not downloaded only",
+  /<pre id="printLetter"><\/pre>/.test(html) && /\$\("#printLetter"\)/.test(appJs)
+  && /slot\.textContent = T\("kit\.escalateBody"\)/.test(appJs)
+  && /initPrintSheet\(\);/.test(appJs));
+const printKeys = Object.keys(en).filter((k) => k.startsWith("print."));
+ok("print: the sheet header is bilingual", printKeys.length === 3
+  && printKeys.every((k) => typeof hi[k] === "string" && hi[k] !== en[k]), `${printKeys.length} keys`);
+
 /* ---- report ---- */
 const total = checked.length + failures.length;
 if (failures.length) {

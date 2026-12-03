@@ -19,7 +19,7 @@
    Bump BUILD on every deploy. It is the only version number the cache has.
    ========================================================================== */
 
-const BUILD = "2026-12-03g";
+const BUILD = "2026-12-04a";
 const CACHE_VERSION = "cybershield-" + BUILD;
 
 const PRECACHE = [

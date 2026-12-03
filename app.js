@@ -2090,6 +2090,20 @@
     }
   }
 
+  /* ---------------------------------------------------------------- */
+  /* PRINT SHEET — the bank letter has no markup of its own            */
+  /* ---------------------------------------------------------------- */
+  /* The letter exists only as a translation, downloaded by the response
+     kit. Paper and PDF need it on the page, so print it into the sheet
+     and repaint it when the language changes. */
+  function initPrintSheet() {
+    const slot = $("#printLetter");
+    if (!slot) return;
+    const paint = () => { slot.textContent = T("kit.escalateBody"); };
+    redraws.push(paint);
+    paint();
+  }
+
   function boot() {
     document.documentElement.lang = lang;
     applyStaticText(lang);
@@ -2114,6 +2128,7 @@
     initPWA();
     initInstall();
     initEmergency();
+    initPrintSheet();
 
     if (location.hash) {
       const target = $(location.hash);
